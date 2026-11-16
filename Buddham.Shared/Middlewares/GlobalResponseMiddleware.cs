@@ -23,8 +23,7 @@ public class GlobalResponseMiddleware(
     {
         var webRoot = env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot");
         return File.ReadAllBytes(Path.Combine(webRoot, "defaults", "buddha.png"));
-    },
-    LazyThreadSafetyMode.PublicationOnly);
+    }, LazyThreadSafetyMode.PublicationOnly);
 
     public async Task InvokeAsync(HttpContext context)
     {

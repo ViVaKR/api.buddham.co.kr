@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace Buddham.Shared.Filters;
 
-public class ValidateFilter<T>(IValidator<T> validator) : IAsyncActionFilter
-    where T : class
+public class ValidateFilter<T>(IValidator<T> validator)
+    : IAsyncActionFilter where T : class
 {
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {

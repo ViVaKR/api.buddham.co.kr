@@ -6,14 +6,8 @@ public interface IArchiveConfiguration { }
 /// <summary> Auth 스키마 (Auth) </summary>
 public interface IAuthConfiguration { }
 
-/// <summary> Canon 스키마 (원전 데이터 등) </summary>
-public interface ICanonConfiguration { }
-
 /// <summary> Connent 스키마 (댓글) </summary>
 public interface ICommentConfiguration { }
-
-/// <summary> Pitaka 스키마 () </summary>
-public interface IPitakaConfiguration { }
 
 /// <summary> Public 스키마 (Ollama) </summary>
 public interface IPublicConfiguration { }

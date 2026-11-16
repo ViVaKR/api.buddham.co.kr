@@ -33,10 +33,6 @@ public static class MiddlewareExtensions
         app.UseRateLimiter(); // 인증 트래픽 제한
         app.UseAuthentication(); // 1. 신원확인 (너 누구냐?)
         app.UseAuthorization(); // 2. 권한 확인 (너 자격 있냐?)
-
-        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-        // 5. 엔드포인트
-        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
         app.UseAuditLog();
         return app;
     }

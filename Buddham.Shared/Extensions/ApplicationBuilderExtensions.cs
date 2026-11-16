@@ -9,14 +9,17 @@ namespace Buddham.Shared.Extensions;
 
 public static class ApplicationBuilderExtensions
 {
-    public static IApplicationBuilder MapCustomStaticFiles(this IApplicationBuilder app, string requestPath, string physicalPath)
+    public static IApplicationBuilder MapCustomStaticFiles(
+        this IApplicationBuilder app,
+        string requestPath,
+        string physicalPath)
     {
         // 🏢 DI 보급창고에서 로거팩토리를 꺼내와서 이Extension 전용 로거 장군을 소환!
         var loggerFactory = app.ApplicationServices.GetRequiredService<ILoggerFactory>();
         var logger = loggerFactory.CreateLogger("Buddham.API.Extensions.MapCustomStaticFiles");
         try
         {
-            // 🛡️ 409 빌런 소탕을 위한 예외 방어막 장착!
+            // 🛡️ 409 빌런 소탕
             if (!Directory.Exists(physicalPath))
             {
                 Directory.CreateDirectory(physicalPath);

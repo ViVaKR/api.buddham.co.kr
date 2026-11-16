@@ -241,23 +241,8 @@ public class EmailAuthService(
          </div>
          </div>
          """;
-    // public async Task<Result> VerifySendEmailAsync(EmailSchema.VerifyEmailRequest dto)
-    // {
-    //     throw new NotImplementedException();
-    // }
-    //
-    // public async Task<Result> ConfirmEmailAsync(EmailSchema.ConfirmEmail dto)
-    // {
-    //     throw new NotImplementedException();
-    // }
-    //
-    // public async Task<Result<EmailSchema.Identity>> ForgotPasswordAsync(EmailSchema.ForgotPassword dto)
-    // {
-    //     throw new NotImplementedException();
-    // }
-    //
-    // public async Task<bool> SendTestEmailAsync(string email)
-    // {
-    //     throw new NotImplementedException();
-    // }
+
+
+
+
 }

@@ -36,10 +36,8 @@ public interface IAuthService
     /// <summary>회원삭제 (관리자)</summary>
     Task<Result> DeleteAccountByAdminAsync(AuthSchema.DeleteAccountByAdmin request, string adminId);
 
-
     /// <summary> 회원정보 </summary>
     Task<Result<AuthSchema.UserDetail>> GetUserDetailAsync(string userId);
-
 
     //==============//
 

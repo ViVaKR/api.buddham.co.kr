@@ -173,23 +173,23 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddIdentityConfiguration(this IServiceCollection services)
     {
         services.AddIdentity<ApplicationUser, ApplicationRole>(x =>
-            {
-                x.Password.RequireDigit = true;
-                x.Password.RequiredLength = 8;
-                x.Password.RequireNonAlphanumeric = true;
-                x.Password.RequireUppercase = true;
-                x.Password.RequireLowercase = true;
+        {
+            x.Password.RequireDigit = true;
+            x.Password.RequiredLength = 8;
+            x.Password.RequireNonAlphanumeric = true;
+            x.Password.RequireUppercase = true;
+            x.Password.RequireLowercase = true;
 
-                x.User.RequireUniqueEmail = true;
-                x.Lockout.AllowedForNewUsers = true;
-                x.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
-                x.Lockout.MaxFailedAccessAttempts = 5;
-                x.SignIn.RequireConfirmedEmail = false; // 이메일 확인없이 로그인 허용
-            })
-            .AddEntityFrameworkStores<BuddhamDbContext>()
-            .AddDefaultTokenProviders()
-            .AddRoles<ApplicationRole>()
-            .AddSignInManager();
+            x.User.RequireUniqueEmail = true;
+            x.Lockout.AllowedForNewUsers = true;
+            x.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+            x.Lockout.MaxFailedAccessAttempts = 5;
+            x.SignIn.RequireConfirmedEmail = false; // 이메일 확인없이 로그인 허용
+        })
+        .AddEntityFrameworkStores<BuddhamDbContext>()
+        .AddDefaultTokenProviders()
+        .AddRoles<ApplicationRole>()
+        .AddSignInManager();
 
 
         // * 이메일/비밀번호 찾기 토큰 유효시간 설정
@@ -219,7 +219,7 @@ public static class ServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddBusinessService(this IServiceCollection services, IConfiguration configuration)
     {
-        // 🛡️ 1. [공통 무기] 어떤 기지국이든 필수적으로 쓰는 기초 체력!
+        // 🛡️ 1. [공통] 어떤 기지국이든 필수적으로 쓰는 기초 체력!
         services.AddScoped(typeof(ServiceDependencies<>));
         services.AddScoped<CrudDependencies>();
         services.AddScoped<IFileValidationService, FileValidationService>();
@@ -234,8 +234,6 @@ public static class ServiceCollectionExtensions
             .Bind(configuration.GetSection(EmailConfigOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
-
-        services.Configure<EmailConfigOptions>(configuration.GetSection(EmailConfigOptions.SectionName));
 
         services.AddScoped<IMailService, MailService>();
         services.AddScoped<IEmailService, EmailService>();
