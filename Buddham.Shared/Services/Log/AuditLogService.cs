@@ -7,7 +7,8 @@ using Buddham.Shared.Data;
 
 namespace Buddham.Shared.Services.Log;
 
-public class AuditLogService(LogDbContext logDb, IOllamaService ollamaService) : IAuditLogService
+public class AuditLogService(LogDbContext logDb, IOllamaService ollamaService)
+    : IAuditLogService
 {
     public async Task LogAsync(
        Guid userId,

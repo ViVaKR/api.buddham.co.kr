@@ -23,11 +23,11 @@ public class TokenService(
     private readonly SymmetricSecurityKey _signingKey
         = new(Encoding.UTF8.GetBytes(jwtOptions.Value.Key));
 
-    // --> (Create New Token) 토큰 생성
+    /// <summary>
+    /// 토큰 생성
+    /// </summary>
     public async Task<string> GenerateAccessTokenAsync(ApplicationUser user)
     {
-        // var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.Key));
-        // var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha512);
         var creds = new SigningCredentials(_signingKey, SecurityAlgorithms.HmacSha512);
 
         var now = DateTimeOffset.UtcNow;
@@ -136,27 +136,6 @@ public class TokenService(
         {
             return null;
         }
-
-        // -- old version -- //
-        // var tokenHandler = new JwtSecurityTokenHandler();
-        // var principal = tokenHandler.ValidateToken(token, new TokenValidationParameters
-        // {
-        //     ValidateAudience = false,
-        //     ValidateIssuer = false,
-        //     ValidateIssuerSigningKey = true,
-        //     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.Key)),
-        //     ValidateLifetime = false,
-        //     RoleClaimType = "role"
-        // }, out var securityToken);
-
-        // if (securityToken is not JwtSecurityToken jwtSecurityToken ||
-        //     !jwtSecurityToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha512,
-        //         StringComparison.InvariantCultureIgnoreCase))
-        // {
-        //     throw new SecurityTokenException("잘못된 토큰입니다.");
-        // }
-
-        // return principal;
     }
 
     // --> (Create Refresh Token) 리프레시 토큰 생성 (DB 에는 해시만 저장: AuthService)

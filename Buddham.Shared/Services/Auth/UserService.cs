@@ -7,7 +7,6 @@ using Buddham.Core.Schemas;
 using Buddham.Shared.Data;
 using Buddham.Shared.Extensions.Auth;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Buddham.Shared.Services.Auth;

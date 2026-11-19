@@ -111,7 +111,7 @@ public class AuthService(
     }
 
     /// <summary>
-    ///     SignOut
+    /// SignOut
     /// </summary>
     public async Task<Result> SignOutAsync(string userId)
     {
@@ -138,7 +138,7 @@ public class AuthService(
     }
 
     /// <summary>
-    ///     토큰갱신
+    /// 토큰갱신
     /// </summary>
     public async Task<Result<AuthSchema.Identity>> RefreshTokenAsync(AuthSchema.TokenRefresh dto)
     {
@@ -702,28 +702,3 @@ public class AuthService(
         return (long.Parse(parts[0]), DateTime.Parse(parts[1]));
     }
 }
-
-
-/// <summary>
-///     ClaimsPrincipal - 신분증 꾸러미
-///     Claims - 신분증에 적힌 항목들(이름, 이메일, 역할등)
-///     Identity - 신분증 그 자체 (운저면허증, 주민등록증)
-///     Principal = 이 신분증릉 들고 있는 주체(사람)
-/// </summary>
-// public static async Task<Result<object>> GetClaimsAsync(ClaimsPrincipal user)
-// {
-//     var allClaims = user.Claims.Select(x => new { x.Type, x.Value }).ToList();
-//     var methods = new
-//     {
-//         Sub = user.FindFirst(JwtRegisteredClaimNames.Sub)?.Value,
-//         NameId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value,
-//         Email = user.FindFirst(ClaimTypes.Email)?.Value,
-//         Name = user.FindFirst(ClaimTypes.Name)?.Value,
-//         Upn = user.FindFirst(ClaimTypes.Upn)?.Value,
-//         Role = user.FindAll(ClaimTypes.Role).Select(x => x.Value).ToList(),
-//         IdentityName = user.Identity?.Name,
-//         user.Identity?.IsAuthenticated
-//     };
-//
-//     return Result<object>.Success(new { AllClaims = allClaims, Method = methods }, null, "");
-// }

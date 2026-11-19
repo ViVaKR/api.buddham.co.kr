@@ -239,10 +239,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IEmailService, EmailService>();
         services.AddScoped<IEmailAuthService, EmailAuthService>();
         services.AddScoped<IEmailTemplateService, EmailTemplateService>();
-        services.AddScoped<ITwoFactorService, TwoFactorService>();
 
         // ================== [인증 및 코어 연합군] ==================
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<ITwoFactorService, TwoFactorService>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IUserRoleService, UserRoleService>();
         services.AddScoped<ITokenService, TokenService>();

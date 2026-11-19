@@ -16,8 +16,8 @@ public class AuditLog
     public string? UserAgent { get; set; }
     public bool IsSuccess { get; set; }
     public string? Message { get; set; }
-    public string? OldValue { get; set; } // JSON 직렬화
-    public string? NewValue { get; set; } // JSON 직렬화
+    public string? OldValue { get; set; }
+    public string? NewValue { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public float[]? Embedding { get; set; }
     public string? SearchVector { get; set; }

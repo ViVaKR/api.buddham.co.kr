@@ -17,7 +17,7 @@ public interface IAuditLogService
         string? userAgent = null,
         string? requestPath = null,
         string? httpMethod = null,
-        bool isSuccess = true // ✅ 추가! 기본값 true라 기존 호출부 수정 불필요
+        bool isSuccess = true
     );
 
     /// <summary>

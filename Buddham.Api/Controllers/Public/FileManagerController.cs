@@ -44,6 +44,7 @@ namespace Buddham.Api.Controllers.Public
                 file.ContentType,
                 UserId)).ToActionResult(this);
 
+
         [Authorize(Roles = "Admin")]
         [HttpPost("File")]
         [ValidateUpload(UploadType.File)]

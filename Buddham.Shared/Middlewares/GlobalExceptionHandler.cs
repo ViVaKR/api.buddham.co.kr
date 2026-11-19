@@ -13,17 +13,11 @@ namespace Buddham.Shared.Middlewares;
 /// 전역 오류 처리
 /// IExceptionHandler 는 보조안전망
 /// </summary>
-public class GlobalExceptionHandler(
-    ILogger<GlobalExceptionHandler> logger,
-    IWebHostEnvironment env)
+public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger, IWebHostEnvironment env)
     : IExceptionHandler
 {
-    public async ValueTask<bool> TryHandleAsync(
-        HttpContext httpContext,
-        Exception exception,
-        CancellationToken ct)
+    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken ct)
     {
-        // GlobalResponseMiddleware 가 이미 처리 중인 경우 중복 응답 방지
         if (httpContext.Response.HasStarted) return true;
 
         var (code, message) = exception switch

@@ -1,5 +1,3 @@
-using Buddham.Core.Common.Primitives;
-
 namespace Buddham.Core.Schemas;
 
 public static class UserSchema

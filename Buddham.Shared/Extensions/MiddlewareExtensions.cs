@@ -49,13 +49,15 @@ public static class MiddlewareExtensions
             "/favicon.ico",
             "/swagger",
             "/metrics",
+            "/AiChatHub",
+            "/ChatHub"
         ];
 
-        public async Task InvokeAsync(HttpContext context, IAuditLogService auditLog, ILogger<AuditLogMiddleware> logger)
+        public async Task InvokeAsync(HttpContext context, ILogger<AuditLogMiddleware> logger)
         {
             var publicIp = context.GetClientIp();
             var path = context.Request.Path.Value ?? "";
-            if (ExcludePaths.Any(p => path.StartsWith(p)))
+            if (ExcludePaths.Any(p => path.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
             {
                 await next(context);
                 return;

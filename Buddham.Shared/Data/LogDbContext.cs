@@ -15,17 +15,17 @@ public class LogDbContext(DbContextOptions<LogDbContext> options) : DbContext(op
     {
         base.OnModelCreating(builder);
         builder.RegisterModelCreating(SchemaTypes.Log);
-        
+
         // 인터페이스를 활용한 클린 자동 스캔
         builder.ApplyConfigurationsFromAssembly(
             Assembly.GetExecutingAssembly(),
             type => typeof(ILogConfiguration).IsAssignableFrom(type) && type is { IsInterface: false, IsAbstract: false }
         );
     }
-    
+
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
-        // builder.Properties<Pgvector.Vector>().HaveColumnType(PgTypes.Vector); 
+        // builder.Properties<Pgvector.Vector>().HaveColumnType(PgTypes.Vector);
         builder.Properties<DateTime>().HaveColumnType(PgTypes.TimestampTz);
         builder.Properties<DateTime?>().HaveColumnType(PgTypes.TimestampTz);
     }

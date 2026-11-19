@@ -138,7 +138,6 @@ public class FileManagerService(
         }
     }
 
-
     public async Task<Result<FileData>> UploadVideoAsync(Stream fileStream, string fileName, string contentType, Guid userId)
     {
         var storedName = FileName.Generate();
