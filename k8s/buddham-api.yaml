@@ -88,6 +88,9 @@ spec:
             - name: Ollama__Model
               value: 'bge-m3:latest'
 
+            - name: Services__Ai__Address
+              value: 'http://aichat-svc.ai.svc.cluster.local:50051'
+
             # --- 이메일 ---
             - name: EmailConfig__From
               value: 'viv.buddha@gmail.com'

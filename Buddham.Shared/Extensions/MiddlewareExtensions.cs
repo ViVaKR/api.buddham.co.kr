@@ -50,7 +50,8 @@ public static class MiddlewareExtensions
             "/swagger",
             "/metrics",
             "/AiChatHub",
-            "/ChatHub"
+            "/ChatHub",
+            "/hubs"
         ];
 
         public async Task InvokeAsync(HttpContext context, ILogger<AuditLogMiddleware> logger)

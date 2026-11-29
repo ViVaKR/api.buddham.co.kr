@@ -63,11 +63,13 @@ public static class JwtAuthenticationExtensions
                     OnMessageReceived = context =>
                     {
                         var path = context.HttpContext.Request.Path;
-                        if (path.StartsWithSegments("/ChatHub"))
+
+                        if (path.StartsWithSegments("/hubs")
+                            || path.StartsWithSegments("/AiChatHub")
+                            || path.StartsWithSegments("/ChatHub"))
                         {
                             var accessToken = context.Request.Query["access_token"];
-                            if (!string.IsNullOrEmpty(accessToken))
-                                context.Token = accessToken;
+                            if (!string.IsNullOrEmpty(accessToken)) context.Token = accessToken;
                         }
                         return Task.CompletedTask;
                     }

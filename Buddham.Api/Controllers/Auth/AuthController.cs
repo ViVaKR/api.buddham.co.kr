@@ -41,7 +41,8 @@ public class AuthController(
     [AllowAnonymous]
     [HttpPost("SignIn")]
     [ValidateRequest<AuthSchema.SignIn>]
-    public async Task<ActionResult<Result<AuthSchema.Identity>>> SignIn([FromBody] AuthSchema.SignIn request)
+    public async Task<ActionResult<Result<AuthSchema.Identity>>> SignIn(
+        [FromBody] AuthSchema.SignIn request)
         => Ok(await authService.SignInAsync(request));
 
     /// <summary>

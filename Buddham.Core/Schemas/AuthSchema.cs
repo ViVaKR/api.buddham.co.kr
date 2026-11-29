@@ -53,7 +53,7 @@ public static class AuthSchema
         public int AccessFailedCount { get; init; }
         public bool TwoFactorEnabled { get; init; }
         public string? Avatar { get; init; }
-        public string? TrustedDevicceKey { get; set; }
+        public string? TrustedDeviceKey { get; set; }
         public string? Provider { get; init; }
         public DateTime CreatedAt { get; init; }
         public DateTime? UpdatedAt { get; init; }
