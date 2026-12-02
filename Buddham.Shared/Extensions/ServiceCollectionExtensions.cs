@@ -111,16 +111,48 @@ public static class ServiceCollectionExtensions
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            options.AddPolicy("email", httpContext =>
-                RateLimitPartition.GetFixedWindowLimiter(
-                    partitionKey: httpContext.Connection.RemoteIpAddress?.ToString()
-                        ?? "unknown",
-                    factory: _ => new FixedWindowRateLimiterOptions
-                    {
-                        Window = TimeSpan.FromMinutes(1),
-                        PermitLimit = 3,
-                        QueueLimit = 0
-                    }));
+
+            // 이메일 발송 계열 (인증메일/비밀번호 재설정 등): IP 당 1분에 3회
+            options.AddPolicy("email", httpContext => RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    Window = TimeSpan.FromMinutes(1),
+                    PermitLimit = 3,
+                    QueueLimit = 0
+                }));
+
+            // 로그인 / 2단계 인증 / 복구 코드 로그인: IP 당 1분에 10회
+            // ※ Connection.RemoteIpAddress 는 UseForwardedHeaders() 가 먼저 실행되어야 실제 클라이언트 IP 가 된다.
+            options.AddPolicy("auth", httpContext => RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    Window = TimeSpan.FromMinutes(1),
+                    PermitLimit = 10,
+                    QueueLimit = 0
+                }));
+
+            // 제한에 걸렸을 때의 응답.
+            // 기본값은 본문이 없는 429 라서 프론트에 "Default 오류 (429)" 로만 보인다.
+            // 기존 Result 응답과 같은 필드명(camelCase)으로 내려서 화면이 message 를 그대로 보여줄 수 있게 한다.
+            options.OnRejected = async (context, ct) =>
+            {
+                var response = context.HttpContext.Response;
+                response.StatusCode = StatusCodes.Status429TooManyRequests;
+
+                // 언제 다시 시도할 수 있는지 (초). 클라이언트/프록시가 참고할 수 있다.
+                if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+                    response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString();
+
+                await response.WriteAsJsonAsync(new
+                {
+                    content = (object?)null,
+                    isSuccess = false,
+                    message = "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+                    code = StatusCodes.Status429TooManyRequests
+                }, ct);
+            };
         });
 
         return services;
@@ -242,6 +274,10 @@ public static class ServiceCollectionExtensions
 
         // ================== [인증 및 코어 연합군] ==================
         services.AddScoped<IAuthService, AuthService>();
+        services.AddSingleton<ITwoFactorPendingTokenService, TwoFactorPendingTokenService>(); // IDataProtectionProvider 는 싱글톤
+        services.AddScoped<ISessionIssuer, SessionIssuer>();
+        services.AddScoped<ITrustedDeviceService, TrustedDeviceService>();
+        // ITwoFactorService 등록은 기존 그대로
         services.AddScoped<ITwoFactorService, TwoFactorService>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IUserRoleService, UserRoleService>();

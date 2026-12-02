@@ -37,6 +37,7 @@ public class GuideConfiguration : IEntityTypeConfiguration<Guide>, IPublicConfig
             .HasColumnType("vector(1024)")
             .HasConversion(EfConverters.VectorConverter);
 
+
         // ── index ───────────────────────────────────
 
         builder.HasIndex(x => new { x.CreatedAt, x.Id })

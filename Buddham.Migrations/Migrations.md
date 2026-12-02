@@ -5,13 +5,13 @@
 ```bash
 
 # === [buddham] Auth ===
-dotnet ef migrations add TalosStart -p Buddham.Migrations  -s Buddham.Api -c Buddham.Shared.Data.BuddhamDbContext -o Data/Api/Buddham
+dotnet ef migrations add ConfigUserTrustedDevices -p Buddham.Migrations  -s Buddham.Api -c Buddham.Shared.Data.BuddhamDbContext -o Data/Api/Buddham
 
 kubectl port-forward svc/buddham-postgres-svc 5432:5432 -n buddham
 
 dotnet ef database update -p Buddham.Migrations -s Buddham.Api -c Buddham.Shared.Data.BuddhamDbContext
 
-# === [Scripture] Auth ===
+# === [Scripture] ===
 dotnet ef migrations add ScriptureInit -p Buddham.Migrations -s Buddham.Api -c Buddham.Shared.Data.ScriptureDbContext  -o Data/Api/Scripture
 
 dotnet ef database update -p Buddham.Migrations -s Buddham.Api -c Buddham.Shared.Data.ScriptureDbContext

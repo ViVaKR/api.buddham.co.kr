@@ -24,6 +24,10 @@ public class AuthService(
     BuddhamDbContext buddhamDbContext,
     UserManager<ApplicationUser> userManager,
     SignInManager<ApplicationUser> signInManager,
+    ITwoFactorPendingTokenService pendingTokens,
+    ITrustedDeviceService trustedDevices,
+    ISessionIssuer sessionIssuer,
+
     ITokenService tokenService,
     IEmailService emailService,
     IEmailTemplateService emailTemplateService,
@@ -42,65 +46,37 @@ public class AuthService(
     /// </summary>
     public async Task<Result<AuthSchema.Identity>> SignInAsync(AuthSchema.SignIn dto)
     {
+        // 존재하지 않음 / 비활성 / 비밀번호 오류를 같은 메시지로 (계정 열거 방지)
+        const string invalidCredentials = "이메일 혹은 비밀번호가 일치하지 않습니다.";
+
         var user = await userManager.FindByEmailAsync(dto.Email);
 
-        if (user is { IsActive: false } or null)
-            return Result<AuthSchema.Identity>.Failure(RsCode.BadRequest, "현재 비 회원 도반이십니다.");
+        if (user is not { IsActive: true, DeletedAt: null })
+            return Result<AuthSchema.Identity>.Failure(RsCode.BadRequest, invalidCredentials);
 
         // * 비밀번호 체크 (Lockout 포함)
-        var result = await signInManager.CheckPasswordSignInAsync(user, dto.Password, true);
+        var result = await signInManager.CheckPasswordSignInAsync(user, dto.Password, lockoutOnFailure: true);
 
         if (result.IsLockedOut)
-            return Result<AuthSchema.Identity>.Failure(RsCode.Error, "계정이 잠겼습니다. 잠시후 다시 시도하여 주세요.");
+            return Result<AuthSchema.Identity>.Failure(RsCode.Forbidden, "계정이 잠겼습니다. 잠시 후 다시 시도하여 주세요.");
 
         if (!result.Succeeded)
-            return Result<AuthSchema.Identity>.Failure(RsCode.Error, "이메일 혹은 비밀번호가 일치하지 않습니다.");
-
-        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-        // 신뢰 기기 검증/
-        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-        var trusted =
-            user.TrustedDeviceKey == dto.DeviceFingerprint &&
-            user.TrustedDeviceExpiry.HasValue &&
-            user.TrustedDeviceExpiry > DateTime.UtcNow;
-
-        // * 2FA 로직 처리
-        if (user.TwoFactorEnabled && !trusted)
+            return Result<AuthSchema.Identity>.Failure(RsCode.BadRequest, invalidCredentials);
+        // 2FA: 서버가 발급한 신뢰 기기 토큰이 없으면 대기 토큰을 내려주고 끝낸다
+        if (user.TwoFactorEnabled && !await trustedDevices.IsTrustedAsync(user.Id, dto.TrustedDeviceToken))
         {
-            var status = new AuthSchema.Identity
+            var pending = new AuthSchema.Identity
             {
                 UserId = user.Id,
-                Token = null,
-                RefreshToken = null,
-                RequiresTwoFactor = true
+                RequiresTwoFactor = true,
+                TwoFactorToken = pendingTokens.Create(user)
             };
-            return Result<AuthSchema.Identity>.Success(status, "2FA_REQIRED");
+            return Result<AuthSchema.Identity>.Success(pending, "2FA_REQIRED"); // 오타 유지: 프론트가 문자열 비교 중이면 깨짐
         }
 
-        var isEmailConfirmed = await userManager.IsEmailConfirmedAsync(user);
+        var identity = await sessionIssuer.IssueAsync(user);
 
-        var twoFactorEnabled = await userManager.GetTwoFactorEnabledAsync(user);
-
-        // * ITokenService 를 사용하여 토큰 생성
-        var accessToken = await tokenService.GenerateAccessTokenAsync(user);
-        var refreshToken = tokenService.GenerateRefreshToken();
-
-        // * 사용자 정보 업데이트 (Refresh Token 저장)
-        user.LastLoginAt = DateTime.UtcNow;
-        user.LastLoginIp = dto.IpAddress;
-        user.RefreshToken = refreshToken;
-        user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(7);
-        await userManager.UpdateAsync(user);
-
-        var userIdentity = user.ToIdentity(
-            accessToken,
-            refreshToken,
-            user.RefreshTokenExpiryTime,
-            isEmailConfirmed,
-            twoFactorEnabled
-        );
-
-        return Result<AuthSchema.Identity>.Success(userIdentity, new
+        return Result<AuthSchema.Identity>.Success(identity, new
         {
             user.Pseudonym,
             user.Avatar,

@@ -13,4 +13,5 @@ public class TableNames
     public const string UserLogins = "user_logins";
     public const string UserTokens = "user_tokens";
     public const string RoleClaims = "role_claims";
+    public const string UserTrustedDevices = "user_trusted_devices";
 }

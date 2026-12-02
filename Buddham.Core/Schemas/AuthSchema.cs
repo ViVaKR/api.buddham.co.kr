@@ -5,8 +5,7 @@ public static class AuthSchema
     public record SignIn(
         string Email,
         string Password,
-        string? DeviceFingerprint,
-        string? IpAddress
+        string? TrustedDeviceToken = null
     );
 
     public record SignUp(
@@ -45,25 +44,24 @@ public static class AuthSchema
 
     public record UserDetail
     {
-        public Guid Id { get; init; }
-        public required string FullName { get; init; }
-        public required string Pseudonym { get; init; }
-        public required string Email { get; init; }
-        public bool EmailConfirmed { get; init; }
-        public int AccessFailedCount { get; init; }
-        public bool TwoFactorEnabled { get; init; }
-        public string? Avatar { get; init; }
-        public string? TrustedDeviceKey { get; set; }
-        public string? Provider { get; init; }
-        public DateTime CreatedAt { get; init; }
-        public DateTime? UpdatedAt { get; init; }
-        public string? TimeZone { get; set; }
-        public string? Locale { get; set; }
-        public bool IsActive { get; set; }
-        public DateTime? LastLoginAt { get; set; }
-        public string? LastLoginIP { get; set; }
-        public string? Introduction { get; init; }
-        public IEnumerable<UserRoleInfo>? Roles { get; init; }
+        public Guid Id { get; init; } // 1
+        public required string FullName { get; init; } // 2
+        public required string Pseudonym { get; init; } // 3
+        public required string Email { get; init; } // 4
+        public bool EmailConfirmed { get; init; } // 5
+        public int AccessFailedCount { get; init; } // 6
+        public bool TwoFactorEnabled { get; init; } // 7
+        public string? Avatar { get; init; } // 8
+        public string? Provider { get; init; } // 9
+        public DateTime CreatedAt { get; init; } // 10
+        public DateTime? UpdatedAt { get; init; } // 11
+        public string? TimeZone { get; set; } // 12
+        public string? Locale { get; set; } // 13
+        public bool IsActive { get; set; } // 14
+        public DateTime? LastLoginAt { get; set; } // 15
+        public string? LastLoginIP { get; set; } // 16
+        public string? Introduction { get; init; } // 17
+        public IEnumerable<UserRoleInfo>? Roles { get; init; } // 18
     }
 
     public record UserRoleInfo
@@ -95,5 +93,7 @@ public static class AuthSchema
         public bool ShowEmailWarning { get; init; }
         public bool RequiresTwoFactor { get; init; }
         public bool? HasTwoFactorEnabled { get; init; }
+        public string? TwoFactorToken { get; set; } // 2단계 대기 토큰 (RequiresTwoFactor=true 일 때만)
+        public string? TrustedDeviceToken { get; set; } // 2FA 성공 + RememberDevice
     }
 }

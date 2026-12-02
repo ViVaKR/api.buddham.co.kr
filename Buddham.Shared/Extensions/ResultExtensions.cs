@@ -20,7 +20,7 @@ public static class ResultExtensions
 
             RsCode.BadRequest => controller.BadRequest(result),
             RsCode.Unauthorized => controller.Unauthorized(result),
-            RsCode.Forbidden => controller.Forbid(), // 또는 controller.StatusCode(403, result)
+            RsCode.Forbidden => controller.StatusCode(403, result),
             RsCode.NotFound => controller.NotFound(result),
             RsCode.Conflict => controller.Conflict(result),
 

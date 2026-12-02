@@ -8,6 +8,7 @@ using Buddham.Shared.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Buddham.Api.Controllers.Auth
 {
@@ -18,13 +19,14 @@ namespace Buddham.Api.Controllers.Auth
         UserManager<ApplicationUser> userManager
     ) : BaseController
     {
+        // ── 설정 (로그인 상태) ─────────────────────────────
+
         [Authorize]
         [HttpPost("Enable2fa")]
         public async Task<ActionResult<Result<TwoFactorSchema.Setup>>> EnableTwoFactor()
         {
-            var user = await userManager.GetUserAsync(User);
-            if (user is null)
-                return Result<TwoFactorSchema.Setup>.Failure(RsCode.Unauthorized, "인증되지 않은 요청입니다.");
+            var user = await CurrentUserAsync();
+            if (user is null) return Unauthenticated<TwoFactorSchema.Setup>();
             return (await twoFactorService.EnableTwoFactorAsync(user)).ToActionResult(this);
         }
 
@@ -33,43 +35,51 @@ namespace Buddham.Api.Controllers.Auth
         public async Task<ActionResult<Result<TwoFactorSchema.VerifyResponse>>> VerifyTwoFactor(
             [FromBody] TwoFactorSchema.Verify dto)
         {
-            var user = await userManager.GetUserAsync(User);
-            if (user is null)
-                return Result<TwoFactorSchema.VerifyResponse>.Failure(RsCode.Unauthorized, "인증되지 않은 요청입니다.");
+            var user = await CurrentUserAsync();
+            if (user is null) return Unauthenticated<TwoFactorSchema.VerifyResponse>();
             return (await twoFactorService.VerifyTwoFactorAsync(dto, user)).ToActionResult(this);
         }
+
+        [Authorize]
+        [HttpPost("Disable2fa")]
+        public async Task<ActionResult<Result>> DisableTwoFactor(
+            [FromBody] TwoFactorSchema.Disable dto
+        )
+        {
+            var user = await CurrentUserAsync();
+            if (user is null) return Unauthenticated<AuthSchema.Identity>();
+            return (await twoFactorService.DisableTwoFactorAsync(dto, user)).ToActionResult(this);
+        }
+
+        // ── 로그인 (비로그인 상태, 대기 토큰으로 사용자 식별) ──
 
         /// <summary>
         /// 2FA 로그인
         /// </summary>
+        // [EnableRateLimiting("auth")]
         [AllowAnonymous]
         [HttpPost("Login2fa")]
-        public async Task<ActionResult<Result<TwoFactorSchema.Identity>>> LoginWithTwoFactor(
+        public async Task<ActionResult<Result<AuthSchema.Identity>>> LoginWithTwoFactor(
             [FromBody] TwoFactorSchema.Login dto)
             => (await twoFactorService.LoginWithTwoFactorAsync(dto)).ToActionResult(this);
 
         /// <summary>
         /// 복구코드를 사용한 로그인
         /// </summary>
+        // [EnableRateLimiting("auth")]
         [AllowAnonymous]
         [HttpPost("LoginRecoveryCode")]
-        public async Task<ActionResult<Result<TwoFactorSchema.Identity>>> LoginWithRecoveryCode(
+        public async Task<ActionResult<Result<AuthSchema.Identity>>> LoginWithRecoveryCode(
             [FromBody] TwoFactorSchema.RecoveryCodeLogin dto)
-        {
-            var user = await userManager.GetUserAsync(User);
-            if (user is null)
-                return NotFound(Result<TwoFactorSchema.Identity>.Failure(RsCode.Unauthorized, "인증되지 않은 요청입니다."));
-            return (await twoFactorService.LoginWithRecoveryCodeAsync(dto)).ToActionResult(this);
-        }
+            => (await twoFactorService.LoginWithRecoveryCodeAsync(dto)).ToActionResult(this);
 
-        [Authorize]
-        [HttpPost("Disable2fa")]
-        public async Task<ActionResult<Result>> DisableTwoFactor()
-        {
-            var user = await userManager.GetUserAsync(User);
-            if (user is null)
-                return Result<TwoFactorSchema.Identity>.Failure(RsCode.Unauthorized, "인증되지 않은 요청입니다.");
-            return Ok(await twoFactorService.DisableTwoFactorAsync(user));
-        }
+
+        // ── 헬퍼 ───────────────────────────────────────
+
+        private Task<ApplicationUser?> CurrentUserAsync() => userManager.GetUserAsync(User);
+
+        /// <summary>Failure 를 그대로 return 하면 HTTP 200 으로 나가므로, 항상 ToActionResult 를 거친다.</summary>
+        private ActionResult Unauthenticated<T>()
+            => Result<T>.Failure(RsCode.Unauthorized, "인증되지 않은 요청입니다.").ToActionResult(this);
     }
 }

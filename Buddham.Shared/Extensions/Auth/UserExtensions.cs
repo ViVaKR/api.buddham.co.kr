@@ -23,7 +23,6 @@ public static class UserExtensions
                 TwoFactorEnabled = x.TwoFactorEnabled,
                 AccessFailedCount = x.AccessFailedCount,
                 Avatar = x.Avatar,
-                TrustedDeviceKey = x.TrustedDeviceKey,
                 Provider = x.Provider,
                 Locale = x.Locale,
                 TimeZone = x.TimeZone,
@@ -103,7 +102,7 @@ public static class UserExtensions
         }
 
         /// <summary>
-        ///     개별 회원정보
+        /// 개별 회원정보
         /// </summary>
         public AuthSchema.UserDetail ToDetail()
         {
@@ -116,7 +115,6 @@ public static class UserExtensions
                 EmailConfirmed = user.EmailConfirmed,
                 AccessFailedCount = user.AccessFailedCount,
                 Avatar = user.Avatar,
-                TrustedDeviceKey = user.TrustedDeviceKey,
                 TwoFactorEnabled = user.TwoFactorEnabled,
                 Introduction = user.Introduction,
                 Provider = user.Provider,
@@ -124,11 +122,11 @@ public static class UserExtensions
                 UpdatedAt = user.UpdatedAt,
                 TimeZone = user.TimeZone,
                 Locale = user.Locale,
-                Roles = user.UserRoles.Select(ur => new AuthSchema.UserRoleInfo
+                Roles = [.. user.UserRoles.Select(ur => new AuthSchema.UserRoleInfo
                 {
                     En = ur.Role.Name!,
                     Ko = ur.Role.KoName ?? ur.Role.Name!
-                }).ToList()
+                })]
             };
         }
     }

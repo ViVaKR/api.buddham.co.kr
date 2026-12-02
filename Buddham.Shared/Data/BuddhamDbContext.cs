@@ -19,6 +19,8 @@ public class BuddhamDbContext(DbContextOptions<BuddhamDbContext> options) : Iden
     IdentityRoleClaim<Guid>,
     IdentityUserToken<Guid>>(options)
 {
+    public DbSet<UserTrustedDevice> TrustedDevices => Set<UserTrustedDevice>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
