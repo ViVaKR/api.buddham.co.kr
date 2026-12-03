@@ -12,7 +12,7 @@ kubectl port-forward svc/buddham-postgres-svc 5432:5432 -n buddham
 dotnet ef database update -p Buddham.Migrations -s Buddham.Api -c Buddham.Shared.Data.BuddhamDbContext
 
 # === [Scripture] ===
-dotnet ef migrations add ScriptureInit -p Buddham.Migrations -s Buddham.Api -c Buddham.Shared.Data.ScriptureDbContext  -o Data/Api/Scripture
+dotnet ef migrations add ScriptureRemoveAll -p Buddham.Migrations -s Buddham.Api -c Buddham.Shared.Data.ScriptureDbContext  -o Data/Api/Scripture
 
 dotnet ef database update -p Buddham.Migrations -s Buddham.Api -c Buddham.Shared.Data.ScriptureDbContext
 
@@ -23,6 +23,12 @@ kubectl port-forward svc/buddham-postgres-svc 5432:5432 -n buddham
 dotnet ef migrations add AddTAngwhaComments -p Buddham.Migrations -s Buddham.Api -c Buddham.Shared.Data.PublicDbContext -o Data/Api/Public
 
 dotnet ef database update -p Buddham.Migrations -s Buddham.Api -c PublicDbContext
+
+# === [pitaka] ===
+
+dotnet ef migrations add PitakaInit -p Buddham.Migrations -s Buddham.Api -c Buddham.Shared.Data.PitakaDbContext -o Data/Api/Pitaka
+
+dotnet ef database update -p Buddham.Migrations -s Buddham.Api -c PitakaDbContext
 
 # === [log] ===
 dotnet ef migrations add TalosInit -c Buddham.Shared.Data.LogDbContext -p Buddham.Migrations -s Buddham.Api -o Data/Api/Log

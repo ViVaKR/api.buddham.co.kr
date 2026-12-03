@@ -7,5 +7,6 @@ public static class SchemaTypes
     public const string Comment = "comment";
     public const string Log = "log";
     public const string Public = "public";
+    public const string Pitaka = "pitaka";
     public const string Scripture = "scripture";
 }

@@ -6,6 +6,11 @@ namespace Buddham.Core.EnumTypes;
 /// </summary>
 public enum EditionKind
 {
+    Source = 1,
+    ClassicalTranslation = 2,
+    ModernTranslation = 3,
+
+    // 구버전
     Original,
     Translation,
     Transliteration

@@ -6,14 +6,17 @@ public interface IArchiveConfiguration { }
 /// <summary> Auth 스키마 (Auth) </summary>
 public interface IAuthConfiguration { }
 
-/// <summary> Connent 스키마 (댓글) </summary>
+/// <summary> Comment 스키마 (댓글) </summary>
 public interface ICommentConfiguration { }
 
-/// <summary> Public 스키마 (Ollama) </summary>
+/// <summary> Public 스키마 </summary>
 public interface IPublicConfiguration { }
+
+/// <summary> Pitaka 스키마</summary>
+public interface IPitakaConfiguration { }
 
 /// <summary> Scripture 스키마 </summary>
 public interface IScriptureConfiguration { }
 
-/// <summary> Log 스키마 (접속 로그, 변경 이력 등) </summary>
+/// <summary> Log 스키마 </summary>
 public interface ILogConfiguration { }

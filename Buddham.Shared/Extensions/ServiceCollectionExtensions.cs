@@ -306,9 +306,6 @@ public static class ServiceCollectionExtensions
         services.AddScoped(sp => new GenericCommentService<GuideComment, GuideCommentLike>(sp.GetRequiredService<PublicDbContext>()));
         services.AddScoped(x => new GenericCommentService<TangwhaComment, TangwhaCommentLike>(x.GetRequiredService<PublicDbContext>()));
 
-        // ================== [Scripture 경전 서비스] ==================
-        services.AddScriptureServices();
-
         return services;
     }
 
@@ -317,26 +314,26 @@ public static class ServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddDatabases(this IServiceCollection services, IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString(AppInfrastructure.DefaultConnection) ??
-        throw new Exception("Default connection string is missing!");
+        var connectionString = configuration.GetConnectionString(AppInfrastructure.DefaultConnection)
+            ?? throw new Exception("Default connection string is missing!");
 
-        // 2. [Archive] 스키마 영토
-        RegisterBuddhamDbContext<ArchiveDbContext>(SchemaTypes.Archive);
-
-        // 3. [Auth] 스키마 영토 (🚨 복붙 탈출 완료!)
+        // [Auth] 스키마 영토 (🚨 복붙 탈출 완료!)
         RegisterBuddhamDbContext<BuddhamDbContext>(SchemaTypes.Auth);
 
-        // 4. [Scripture] 스키마 영토
-        RegisterBuddhamDbContext<ScriptureDbContext>(SchemaTypes.Scripture);
+        // [Public] 스키마 영토
+        RegisterBuddhamDbContext<PublicDbContext>(SchemaTypes.Public);
 
-        // 6. [Comment] 스키마 영토
+        // [Pitaka] 스키마 영토
+        RegisterBuddhamDbContext<PitakaDbContext>(SchemaTypes.Pitaka);
+
+        // [Comment] 스키마 영토
         RegisterBuddhamDbContext<CommentDbContext>(SchemaTypes.Comment);
 
-        // 8. [Log] 스키마 영토
+        // [Log] 스키마 영토
         RegisterBuddhamDbContext<LogDbContext>(SchemaTypes.Log);
 
-        // 9. [Public] 스키마 영토
-        RegisterBuddhamDbContext<PublicDbContext>(SchemaTypes.Public);
+        // [Archive] 스키마 영토
+        RegisterBuddhamDbContext<ArchiveDbContext>(SchemaTypes.Archive);
 
         return services;
 
