@@ -1,12 +1,10 @@
 using System.Text;
 using Buddham.Core.Common;
-using Buddham.Core.Common.Options;
 using Buddham.Core.Common.Results;
 using Buddham.Core.Entities.Auth;
 using Buddham.Core.Interfaces.Auth;
 using Buddham.Core.Schemas;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Options;
 using QRCoder;
 
 namespace Buddham.Shared.Services.Public;
@@ -16,11 +14,9 @@ public class TwoFactorService(
     ISessionIssuer sessionIssuer,
     ITwoFactorPendingTokenService pendingTokens,
     ITrustedDeviceService trustedDevices,
-    ITokenService tokenService,
-    IOptions<JwtOptions> jwtOptions
+    ITokenService tokenService
 ) : ITwoFactorService
 {
-    private readonly JwtOptions options = jwtOptions.Value;
     private const string SessionExpired = "인증 세션이 만료되었습니다. 처음부터 다시 로그인해 주세요.";
     private const string LockedOut = "계정이 잠겼습니다. 잠시 후 다시 시도하여 주세요";
     private const string EmailWarning = "이메일인증이 완료되지 않았습니다. 일부기능에 제한이 있을 수 있습니다.";
@@ -166,6 +162,42 @@ public class TwoFactorService(
         return Result<AuthSchema.Identity>.Success(identity, message);
     }
 
+    /// <summary>
+    /// 기기 분실/교체: 복구 코드로 기존 인증 앱을 해제하고 로그인한다.
+    /// 대기 토큰이 있어야 하므로 비밀번호 확인을 이미 통과한 요청이다.
+    /// </summary>
+    public async Task<Result<AuthSchema.Identity>> ResetAuthenticatorWithRecoveryCodeAsync(
+        TwoFactorSchema.RecoveryCodeLogin dto
+    )
+    {
+        var (user, failure) = await ResolvePendingUserAsync(dto.TwoFactorToken);
+        if (user is null) return failure!;
+
+        if (!await TryRedeemRecoveryCodeAsync(user, dto.RecoveryCode))
+        {
+            await userManager.AccessFailedAsync(user);
+            return Result<AuthSchema.Identity>.Failure(RsCode.BadRequest, "복구 코드가 올바르지 않거나 이미 사용되었습니다.");
+        }
+
+        await userManager.ResetAccessFailedCountAsync(user);
+        var disabled = await userManager.SetTwoFactorEnabledAsync(user, false);
+
+        if (!disabled.Succeeded)
+            return Result<AuthSchema.Identity>.Failure(RsCode.Error, "2단계 인증 해제에 실패 하였습니다.");
+
+        var reset = await userManager.ResetAuthenticatorKeyAsync(user); // 옛 기기의 키 폐기
+        if (!reset.Succeeded)
+            return Result<AuthSchema.Identity>.Failure(RsCode.Error, "인증 키 초기화에 실패하였습니다.");
+
+        await userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 0); // 남은 코드 폐기
+        await trustedDevices.RevokeAllAsync(user.Id);
+
+        // 스탬프가 바뀐 뒤에 발급 (다른 세션은 다음 리프레시에서 거부됨)
+        var identity = await sessionIssuer.IssueAsync(user);
+
+        return Result<AuthSchema.Identity>.Success(identity, "기존 인증 앱을 해제했습니다. 새 기기를 바로 등록해 주세요.");
+    }
+
     // ══════════════════════════════════════════
     // 비활성화 (재인증: 비밀번호 + 현재 코드)
     // ══════════════════════════════════════════
@@ -250,23 +282,25 @@ public class TwoFactorService(
     /// </summary>
     private async Task<bool> TryRedeemRecoveryCodeAsync(ApplicationUser user, string input)
     {
-        var cleaned = input.Replace("-", "").Replace(" ", "").Trim();
-        if (cleaned.Length == 0) return false;
+        var cleaned = new string([.. (input ?? "").Where(c => !char.IsWhiteSpace(c) && c != '-')])
+        .ToUpperInvariant();
 
-        foreach (var candidate in new[] { cleaned, cleaned.ToLowerInvariant() }.Distinct())
-        {
-            var result = await userManager.RedeemTwoFactorRecoveryCodeAsync(user, candidate);
-            if (result.Succeeded) return true;
-        }
-        return false;
+        if (cleaned.Length != 10) return false;
+
+        var code = $"{cleaned[..5]}-{cleaned[5..]}";
+        var result = await userManager.RedeemTwoFactorRecoveryCodeAsync(user, code);
+        return result.Succeeded;
     }
 
     private static string Normalize(string code) => code.Replace(" ", "").Replace("-", "");
 
-    private string BuildAuthenticatorUri(string email, string unformattedKey)
+    // 인증 앱에 표시되는 이름 (JWT Issuer 와 별개)
+    private const string AuthenticatorIssuer = "BUDDHAM";
+
+    private static string BuildAuthenticatorUri(string email, string unformattedKey)
     {
         const string format = "otpauth://totp/{0}:{1}?secret={2}&issuer={0}&digits=6";
-        return string.Format(format, Uri.EscapeDataString(options.Issuer), Uri.EscapeDataString(email), unformattedKey);
+        return string.Format(format, Uri.EscapeDataString(AuthenticatorIssuer), Uri.EscapeDataString(email), unformattedKey);
     }
 
     private static string GenerateQrCodeBase64(string text)

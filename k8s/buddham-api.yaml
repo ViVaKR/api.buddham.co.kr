@@ -3,7 +3,7 @@
 # ------------------------------------------
 # 비밀 값은 모두 Secret 에서 주입합니다.
 #   - buddham-app-secret    : JWT, 관리자 계정 등 (envFrom 으로 일괄 주입)
-#   - vivabm-data-secret    : 중앙 DB 마스터 시크릿 (vivabm-data 네임스페이스에서 공수)
+#   - buddham-db-secret    : 중앙 DB 마스터 시크릿 (vivabm-data 네임스페이스에서 공수)
 #   - buddham-email-secret  : 메일 비밀번호
 # ==========================================
 
@@ -41,7 +41,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: buddham-api-container
-          image: kimbumjun/buddham-api:latest
+          image: kimbumjun/buddham-api:__TAG__
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -70,7 +70,7 @@ spec:
             - name: FileStorage__BasePath
               value: '/app/Storage'
 
-            # --- 중앙 DB 시크릿(vivabm-data-secret)에서 비밀번호를 안전하게 추출하여 연결 문자열 조립 ---
+            # --- 중앙 DB 시크릿(buddham-db-secret)에서 비밀번호를 안전하게 추출하여 연결 문자열 조립 ---
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:

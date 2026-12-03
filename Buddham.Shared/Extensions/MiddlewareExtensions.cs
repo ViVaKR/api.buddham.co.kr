@@ -129,10 +129,10 @@ public static class MiddlewareExtensions
             var p = path.Value?.ToLower() ?? "";
             return (method, p) switch
             {
-                ("POST", var x) when x.Contains("sign-in") => AuditActions.SignIn,
-                ("POST", var x) when x.Contains("sign-out") => AuditActions.SignOut,
-                ("POST", var x) when x.Contains("sign-up") => AuditActions.SignUp,
-                ("PUT", var x) when x.Contains("change-password") => AuditActions.ChangePassword,
+                ("POST", var x) when x.Contains("signin") => AuditActions.SignIn,
+                ("POST", var x) when x.Contains("signout") => AuditActions.SignOut,
+                ("POST", var x) when x.Contains("signup") => AuditActions.SignUp,
+                ("PUT", var x) when x.Contains("changepassword") => AuditActions.ChangePassword,
                 ("DELETE", _) => AuditActions.DeleteUser,
                 ("PUT", _) => AuditActions.UpdateUser,
                 _ => $"{method}:{path.Value?.Split('/', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "Root"}"

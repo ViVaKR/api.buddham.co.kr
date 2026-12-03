@@ -11,13 +11,13 @@ namespace Buddham.Api.Controllers.Public;
 
 [ApiController]
 [Route("[controller]")]
-[Authorize(Roles = "Admin")]
 public class GuideController(IGuideService guideService) : BaseController
 {
     /// <summary>
     /// GET LIST ALL (상한: MaxPageSize)
     /// --> Guide/GetListALL
     /// </summary>
+    [AllowAnonymous]
     [HttpGet("GetListALL")]
     public async Task<ActionResult<Result<IEnumerable<GuideSchema.Response>>>> GetAllAsync(
         CancellationToken ct)
@@ -30,6 +30,7 @@ public class GuideController(IGuideService guideService) : BaseController
     /// GET Semantic List
     /// --> Guide/GetSemanticList
     /// </summary>
+    [AllowAnonymous]
     [HttpGet("GetSemanticList")]
     public async Task<ActionResult<CursorPagedResult<GuideSchema.Response>>> GetSemanticList(
         [FromQuery] SemanticSearchQuery query,
@@ -43,6 +44,7 @@ public class GuideController(IGuideService guideService) : BaseController
     /// GET Cursor Paged List
     /// --> Guide/GetCursorPagedList
     /// </summary>
+    [AllowAnonymous]
     [HttpGet("GetCursorPagedList")]
     public async Task<ActionResult<CursorPagedResult<GuideSchema.Response>>> GetCursorPagedList(
         [FromQuery] CursorPagedQuery query,
@@ -82,6 +84,7 @@ public class GuideController(IGuideService guideService) : BaseController
     /// POST, CREATE
     /// --> Guide/Create
     /// </summary>
+    [Authorize(Roles = "Admin")]
     [HttpPost("Create")]
     public async Task<ActionResult<Result>> CreateAsync(
         [FromBody] GuideSchema.Request request,
@@ -95,6 +98,7 @@ public class GuideController(IGuideService guideService) : BaseController
     /// PUT, UPDATE
     /// --> Guide/Update/{id}
     /// </summary>
+    [Authorize(Roles = "Admin")]
     [HttpPut("Update/{id:long}")]
     public async Task<ActionResult<Result>> UpdateAsync(
         long id,
@@ -109,6 +113,7 @@ public class GuideController(IGuideService guideService) : BaseController
     /// DELETE (소프트 삭제)
     /// --> Guide/Delete/{id}
     /// </summary>
+    [Authorize(Roles = "Admin")]
     [HttpDelete("Delete/{id:long}")]
     public async Task<ActionResult<Result>> DeleteAsync(
         long id,

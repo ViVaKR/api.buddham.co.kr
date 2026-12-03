@@ -301,6 +301,7 @@ public class UserService(
         try
         {
             var result = await userManager.UpdateAsync(user);
+            await userManager.UpdateSecurityStampAsync(user);
             return !result.Succeeded
                 ? Result.Failure(RsCode.Error, "회원 삭제 중 오류가 발생했습니다.")
                 : Result.Success("회원 탈퇴에 성공했습니다.");

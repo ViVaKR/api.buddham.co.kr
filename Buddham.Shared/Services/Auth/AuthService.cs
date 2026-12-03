@@ -422,7 +422,7 @@ public class AuthService(
     }
 
     /// <summary>
-    ///     데이터 목록 (무한스크롤)
+    /// 데이터 목록 (무한스크롤)
     /// </summary>
     public async Task<CursorPagedResult<AuthSchema.UserDetail>> GetUserCursorListAsync(CursorPagedQuery request)
     {
@@ -671,10 +671,10 @@ public class AuthService(
         return Convert.ToBase64String(Encoding.UTF8.GetBytes(raw));
     }
 
-    private static (long Id, DateTime CreateAt) DecodeUserCursor(string cursor)
+    private static (Guid Id, DateTime CreateAt) DecodeUserCursor(string cursor)
     {
         var raw = Encoding.UTF8.GetString(Convert.FromBase64String(cursor));
         var parts = raw.Split('|');
-        return (long.Parse(parts[0]), DateTime.Parse(parts[1]));
+        return (Guid.Parse(parts[0]), DateTime.Parse(parts[1]));
     }
 }

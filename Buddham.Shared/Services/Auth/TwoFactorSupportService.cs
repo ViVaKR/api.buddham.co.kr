@@ -141,8 +141,8 @@ public sealed class TrustedDeviceService(BuddhamDbContext db) : ITrustedDeviceSe
         var now = DateTime.UtcNow;
 
         var device = await db.TrustedDevices.FirstOrDefaultAsync(d => d.UserId == userId && d.TokenHash == hash && d.ExpiresAt > now);
-        if (device is null)
-            return false;
+
+        if (device is null) return false;
 
         device.LastUsedAt = now;
         await db.SaveChangesAsync();

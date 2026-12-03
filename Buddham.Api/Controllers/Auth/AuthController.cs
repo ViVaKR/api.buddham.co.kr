@@ -40,6 +40,7 @@ public class AuthController(
     /// </summary>
     [AllowAnonymous]
     [HttpPost("SignIn")]
+    [EnableRateLimiting("auth")]
     [ValidateRequest<AuthSchema.SignIn>]
     public async Task<ActionResult<Result<AuthSchema.Identity>>> SignIn(
         [FromBody] AuthSchema.SignIn request)
@@ -72,6 +73,7 @@ public class AuthController(
     /// 회원가입
     /// </summary>
     [AllowAnonymous]
+    [EnableRateLimiting("email")]
     [HttpPost("SignUp")]
     public async Task<ActionResult<Result>> SignUp([FromBody] AuthSchema.SignUp request)
         => Ok(await authService.SignUpAsync(request));
@@ -157,6 +159,7 @@ public class AuthController(
     /// --> Auth/ForgotPassword
     /// </summary>
     [AllowAnonymous]
+    [EnableRateLimiting("email")]
     [HttpPost("ForgotPassword")]
     public async Task<ActionResult<Result<EmailSchema.Identity>>> ForgotPassword(
         [FromBody] EmailSchema.ForgotPassword dto)
@@ -167,6 +170,7 @@ public class AuthController(
     /// * --> Auth/Resetpassword
     /// </summary>
     [AllowAnonymous]
+    [EnableRateLimiting("auth")]
     [HttpPost("ResetPassword")]
     public async Task<ActionResult<Result>> ResetPassword([FromBody] AuthSchema.ResetPassword dto)
         => Ok(await authService.ResetPasswordAsync(dto));
@@ -186,6 +190,7 @@ public class AuthController(
     /// * --> Auth/CheckPassword
     /// </summary>
     [Authorize]
+    [EnableRateLimiting("auth")]
     [HttpPost("CheckPassword")]
     public async Task<ActionResult<Result>> CheckPassword([FromBody] AuthSchema.CheckPassword dto)
     {

@@ -62,6 +62,7 @@ namespace Buddham.Api.Controllers.Auth
         public async Task<ActionResult<UserSchema.Response>> ReadById(
             string id)
         {
+
             var result = await userService.GetUserInfoByAdminAsync(id);
             return result.ToActionResult(this);
         }

@@ -16,6 +16,8 @@ public interface ITwoFactorService
 
     Task<Result<AuthSchema.Identity>> LoginWithRecoveryCodeAsync(TwoFactorSchema.RecoveryCodeLogin dto);
 
+    Task<Result<AuthSchema.Identity>> ResetAuthenticatorWithRecoveryCodeAsync(TwoFactorSchema.RecoveryCodeLogin dto);
+
     Task<Result<AuthSchema.Identity>> DisableTwoFactorAsync(
         TwoFactorSchema.Disable dto, ApplicationUser user);
 }

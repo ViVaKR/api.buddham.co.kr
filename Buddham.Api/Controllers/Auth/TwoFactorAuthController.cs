@@ -56,7 +56,7 @@ namespace Buddham.Api.Controllers.Auth
         /// <summary>
         /// 2FA 로그인
         /// </summary>
-        // [EnableRateLimiting("auth")]
+        [EnableRateLimiting("auth")]
         [AllowAnonymous]
         [HttpPost("Login2fa")]
         public async Task<ActionResult<Result<AuthSchema.Identity>>> LoginWithTwoFactor(
@@ -66,13 +66,22 @@ namespace Buddham.Api.Controllers.Auth
         /// <summary>
         /// 복구코드를 사용한 로그인
         /// </summary>
-        // [EnableRateLimiting("auth")]
+        [EnableRateLimiting("auth")]
         [AllowAnonymous]
         [HttpPost("LoginRecoveryCode")]
         public async Task<ActionResult<Result<AuthSchema.Identity>>> LoginWithRecoveryCode(
             [FromBody] TwoFactorSchema.RecoveryCodeLogin dto)
             => (await twoFactorService.LoginWithRecoveryCodeAsync(dto)).ToActionResult(this);
 
+        /// <summary>
+        /// 기기분실시 재설정
+        /// 복구 코드로 기존 인증 앱을 해제하고 로그인
+        /// </summary>
+        [AllowAnonymous]
+        [EnableRateLimiting("auth")]
+        [HttpPost("ResetAuthenticator")]
+        public async Task<IActionResult> ResetAuthenticator([FromBody] TwoFactorSchema.RecoveryCodeLogin dto)
+            => (await twoFactorService.ResetAuthenticatorWithRecoveryCodeAsync(dto)).ToActionResult(this);
 
         // ── 헬퍼 ───────────────────────────────────────
 
