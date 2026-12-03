@@ -18,15 +18,13 @@ dotnet ef database update -p Buddham.Migrations -s Buddham.Api -c Buddham.Shared
 
 # === [public] ===
 
-kubectl port-forward svc/buddham-postgres-svc 5432:5432 -n buddham
-
 dotnet ef migrations add AddTAngwhaComments -p Buddham.Migrations -s Buddham.Api -c Buddham.Shared.Data.PublicDbContext -o Data/Api/Public
 
 dotnet ef database update -p Buddham.Migrations -s Buddham.Api -c PublicDbContext
 
 # === [pitaka] ===
 
-dotnet ef migrations add PitakaInit -p Buddham.Migrations -s Buddham.Api -c Buddham.Shared.Data.PitakaDbContext -o Data/Api/Pitaka
+dotnet ef migrations add RemoveXmin -p Buddham.Migrations -s Buddham.Api -c Buddham.Shared.Data.PitakaDbContext -o Data/Api/Pitaka
 
 dotnet ef database update -p Buddham.Migrations -s Buddham.Api -c PitakaDbContext
 

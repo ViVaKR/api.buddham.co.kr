@@ -23,6 +23,7 @@ using Buddham.Shared.Services.Common;
 using Buddham.Shared.Services.Crud;
 using Buddham.Shared.Services.Log;
 using Buddham.Shared.Services.OllamaService;
+using Buddham.Shared.Services.Pitaka;
 using Buddham.Shared.Services.Public;
 using FluentValidation;
 using Microsoft.AspNetCore.Builder;
@@ -274,9 +275,12 @@ public static class ServiceCollectionExtensions
 
         // ================== [인증 및 코어 연합군] ==================
         services.AddScoped<IAuthService, AuthService>();
-        services.AddSingleton<ITwoFactorPendingTokenService, TwoFactorPendingTokenService>(); // IDataProtectionProvider 는 싱글톤
+
+        // IDataProtectionProvider 는 싱글톤
+        services.AddSingleton<ITwoFactorPendingTokenService, TwoFactorPendingTokenService>();
         services.AddScoped<ISessionIssuer, SessionIssuer>();
         services.AddScoped<ITrustedDeviceService, TrustedDeviceService>();
+
         // ITwoFactorService 등록은 기존 그대로
         services.AddScoped<ITwoFactorService, TwoFactorService>();
         services.AddScoped<IUserService, UserService>();
@@ -294,6 +298,11 @@ public static class ServiceCollectionExtensions
         // ================== [일반 비즈니스로직] ==================
         services.AddScoped<IGuideService, GuideService>();
         services.AddScoped<ITangwhaService, TangwhaService>();
+        services.AddScoped<ScriptureService>();
+        services.AddScoped<PitakaStructureService>();
+        services.AddScoped<SegmentService>();
+        services.AddScoped<PitakaSearchService>();
+        services.AddHostedService<PitakaEmbeddingWorker>();
 
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<IEntityAuthorizationService, EntityAuthorizationService>();

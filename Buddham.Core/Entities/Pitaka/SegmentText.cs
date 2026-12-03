@@ -18,7 +18,7 @@ public class SegmentText : EntityBase, IOwnedEntity, IEmbeddable
     public string? EmbeddingHash { get; set; }      // 임베딩에 넣은 문자열의 SHA-256
     public string? SearchVector { get; set; }
 
-    public uint Version { get; set; }               // PostgreSQL xmin
+    public int Revision { get; set; } = 1;          // 본문·AI 표시가 바뀔 때만 증가
 
     public virtual Segment Segment { get; set; } = null!;
     public virtual Edition Edition { get; set; } = null!;

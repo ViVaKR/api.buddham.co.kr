@@ -18,8 +18,7 @@ public class SegmentTextConfiguration : IEntityTypeConfiguration<SegmentText>, I
         builder.Property(x => x.EmbeddingHash).HasMaxLength(64);
 
         // 동시 수정 감지
-        builder.Property(x => x.Version)
-            .HasColumnName("xmin").HasColumnType("xid").IsRowVersion();
+        builder.Property(x => x.Revision).IsConcurrencyToken().HasDefaultValue(1);
 
         builder.Property(x => x.SearchVector)
             .HasColumnType(PgTypes.TsVector)

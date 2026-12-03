@@ -20,6 +20,7 @@ public class PitakaDbContext(DbContextOptions<PitakaDbContext> options) : DbCont
     {
         base.OnModelCreating(builder);
 
+        // 기존 DbContext 들과 같은 순서
         builder.RegisterModelCreating(SchemaTypes.Pitaka);
 
         builder.ApplyConfigurationsFromAssembly(
