@@ -62,7 +62,7 @@ namespace Buddham.Api.Controllers.Auth
         public async Task<ActionResult<UserSchema.Response>> ReadById(
             string id)
         {
-
+            if (id != UserIdString && !User.IsInRole("Admin")) return Forbid();
             var result = await userService.GetUserInfoByAdminAsync(id);
             return result.ToActionResult(this);
         }
@@ -74,7 +74,7 @@ namespace Buddham.Api.Controllers.Auth
         [HttpGet("ReadInfo")]
         public async Task<ActionResult<UserSchema.Response>> ReadUserInfo()
         {
-            logger.LogInformation("ReadInfo {UserIdString}", UserIdString);
+
             var result = await userService.GetUserInfoAsync(UserIdString);
             return result.ToActionResult(this);
         }
@@ -101,6 +101,14 @@ namespace Buddham.Api.Controllers.Auth
         [HttpPut("Update")]
         public async Task<ActionResult<Result>> Update([FromBody] UserSchema.Request request, CancellationToken ct)
         {
+            var targetId = request.Id?.ToString();
+            if (string.IsNullOrEmpty(targetId))
+                return BadRequest();
+
+            // 본인이거나 Admin 만
+            if (!targetId.Equals(UserIdString, StringComparison.OrdinalIgnoreCase) && !User.IsInRole("Admin"))
+                return Forbid();
+
             var result = await userService.UpdateAsync(UserIdString, request, ct);
             return result.ToActionResult(this);
         }

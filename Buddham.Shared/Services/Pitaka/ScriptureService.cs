@@ -1,10 +1,6 @@
 using System.Linq.Expressions;
-using Buddham.Core.Common;
-using Buddham.Core.Common.Options;
 using Buddham.Core.Common.Results;
 using Buddham.Core.Entities.Pitaka;
-using Buddham.Core.Interfaces.Common;
-using Buddham.Core.Schemas;
 using Buddham.Shared.Constants;
 using Buddham.Shared.Data;
 using Buddham.Shared.Services.Crud;

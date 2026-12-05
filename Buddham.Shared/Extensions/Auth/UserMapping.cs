@@ -21,7 +21,6 @@ public static class UserMapping
                 FullName = user.FullName,
                 Pseudonym = user.Pseudonym,
                 Avatar = user.Avatar,
-                TrustedDevicceKey = user.TrustedDeviceKey,
                 EmailConfirmed = user.EmailConfirmed,
                 AccessFailedCount = user.AccessFailedCount,
                 TwoFactorEnabled = user.TwoFactorEnabled,

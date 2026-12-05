@@ -125,7 +125,10 @@ public class AuthController(
     [Authorize]
     [HttpGet("Read/{id}")]
     public async Task<ActionResult<UserSchema.Response>> ReadById(string id)
-        => Ok(await userService.GetUserInfoByAdminAsync(id));
+    {
+        if (id != UserIdString && !User.IsInRole("Admin")) return Forbid();
+        return Ok(await userService.GetUserInfoByAdminAsync(id));
+    }
 
     /// <summary>
     /// 회원정보 수정 (회원용)
@@ -150,8 +153,13 @@ public class AuthController(
     [Authorize]
     [HttpPut("Update/{id}")]
     public async Task<ActionResult<Result>> Update(
-        string id, [FromBody] UserSchema.Request request, CancellationToken ct)
-        => Ok(await userService.UpdateAsync(id, request, ct));
+        string id,
+        [FromBody] UserSchema.Request request,
+        CancellationToken ct)
+    {
+        if (id != UserIdString && !User.IsInRole("Admin")) return Forbid();
+        return Ok(await userService.UpdateAsync(id, request, ct));
+    }
 
     /// <summary>
     /// 1. 비밀번호 분실
@@ -279,6 +287,7 @@ public class AuthController(
     [HttpPut("UpdatePseudonymAuth/{id}")]
     public async Task<ActionResult<bool>> UpdatePseudonymAuth(string id, [FromBody] AuthSchema.UpdatePseudonym payload)
     {
+        if (id != UserIdString && !User.IsInRole("Admin")) return Forbid();
         var result = await authService.UpdatePseudonymAuthAsync(id, payload);
         return Ok(result);
     }
@@ -290,6 +299,7 @@ public class AuthController(
     [HttpPut("UpdateFullNameAuth/{id}")]
     public async Task<ActionResult<bool>> UpdateFullNameAuth(string id, [FromBody] AuthSchema.UpdateFullName payload)
     {
+        if (id != UserIdString && !User.IsInRole("Admin")) return Forbid();
         var result = await authService.UpdateFullNameAuthAsync(id, payload);
         return Ok(result);
     }

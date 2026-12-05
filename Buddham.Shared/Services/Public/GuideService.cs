@@ -50,7 +50,7 @@ public class GuideService(
         => BuildEmbeddingText(entity.Title, entity.Content);
 
     private static readonly EntityCacheOptions GuideCacheOptions =
-EntityCacheOptionsFactory.For<Guid>("법문 가이드", version: 2);
+EntityCacheOptionsFactory.For<Guide>("법문 가이드", version: 2);
     private static readonly SortMap<Guide> GuideSorts
         = new SortMap<Guide>().Add("id", x => x.Id).Add("title", x => x.Title);
     private static readonly Expression<Func<Guide, string?>>[] GuideSearchFields = [x => x.Title, x => x.Content];

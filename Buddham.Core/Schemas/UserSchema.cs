@@ -10,7 +10,6 @@ public static class UserSchema
         public required string FullName { get; set; }
         public required string Pseudonym { get; set; }
         public string? Avatar { get; set; }
-        public string? TrustedDevicceKey { get; set; }
         public bool EmailConfirmed { get; set; }
         public int AccessFailedCount { get; set; }
         public bool TwoFactorEnabled { get; set; }

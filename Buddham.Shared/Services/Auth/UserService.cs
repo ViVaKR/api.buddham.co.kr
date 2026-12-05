@@ -227,7 +227,7 @@ public class UserService(
     /// </summary>
     public async Task<Result> UpdateAsync(string id, UserSchema.Request request, CancellationToken ct)
     {
-        if (request.Id == null && !id.Equals(request.Id.ToString()))
+        if (!id.Equals(request.Id?.ToString(), StringComparison.OrdinalIgnoreCase))
             return Result.Failure(RsCode.BadRequest, "잘못된 요청입니다.");
 
         var entity = await userManager.FindByIdAsync(id);
@@ -236,16 +236,22 @@ public class UserService(
 
         entity.ApplyPatch(request);
         var result = await userManager.UpdateAsync(entity);
-        try
-        {
-            return !result.Succeeded
-                ? Result.Failure(RsCode.Error, "사용자 정보 수정중 오류발생")
-                : Result.Success();
-        }
-        catch (DbUpdateConcurrencyException ex)
-        {
-            return Result.Conflict($"다른 사용자가 이미 정보를 수정했습니다. 잠시후 다시 시도해 주세요. {ex.Message}");
-        }
+        if (result.Succeeded)
+            return Result.Success();
+
+        return result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.ConcurrencyFailure))
+            ? Result.Conflict("다른 사용자가 이미 정보를 수정했습니다. 다시 불러와 주세요.")
+            : Result.Failure(RsCode.Error, "사용자 정보 수정중 오류발생");
+        // try
+        // {
+        //     return !result.Succeeded
+        //         ? Result.Failure(RsCode.Error, "사용자 정보 수정중 오류발생")
+        //         : Result.Success();
+        // }
+        // catch (DbUpdateConcurrencyException ex)
+        // {
+        //     return Result.Conflict($"다른 사용자가 이미 정보를 수정했습니다. 잠시후 다시 시도해 주세요. {ex.Message}");
+        // }
     }
 
     /// <summary>

@@ -1,4 +1,5 @@
 using Buddham.Core.Common.Options;
+using Buddham.Core.Common.Primitives;
 
 namespace Buddham.Shared.Caching;
 
@@ -11,6 +12,7 @@ public static class EntityCacheOptionsFactory
     /// <param name="entityName">로그 표기용 이름.</param>
     /// <param name="version">응답 모양/캐시 타입이 바뀌어 배포할 때 올린다.</param>
     public static EntityCacheOptions For<TEntity>(string entityName, int version = 1)
+        where TEntity : EntityBase
     {
         var name = typeof(TEntity).Name.ToLowerInvariant();
 
