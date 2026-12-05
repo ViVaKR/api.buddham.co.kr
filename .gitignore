@@ -99,3 +99,4 @@ docs/
 scripts/
 backup/
 sql/
+publish.ps1
