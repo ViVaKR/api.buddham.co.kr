@@ -20,7 +20,8 @@ namespace Buddham.Shared.Services.Crud;
 public abstract class CrudService<TEntity, TRequest, TResponse>
     : IBaseService<long, TRequest, TResponse>,
       IDetailQueryableService<long, TResponse>,
-      ICursorQueryable<TResponse>, IOffsetQueryable<TResponse>
+      ICursorQueryable<TResponse>,
+      IOffsetQueryable<TResponse>
     where TEntity : EntityBase
     where TRequest : class
     where TResponse : class, ICursorKeyed
@@ -92,12 +93,12 @@ public abstract class CrudService<TEntity, TRequest, TResponse>
     public virtual async Task<Result<IEnumerable<TResponse>>> GetAsync(CancellationToken ct)
     {
         var data = await Cache.GetOrCreateAsync(Cache.Key("all"),
-            async token => await Project(Active.AsNoTracking()
-                    .OrderByDescending(x => x.CreatedAt)
-                    .ThenByDescending(x => x.Id)
-                    .Take(AppInfrastructure.MaxPageSize))
-                .ToListAsync(token), ct);
+            async token => await Project(Active.AsNoTracking().OrderByDescending(x => x.CreatedAt)
+                    .ThenByDescending(x => x.Id).Take(AppInfrastructure.MaxPageSize))
+                    .ToListAsync(token), ct);
 
+        // await Cache.InvalidateAsync();
+        // return Result<long>.Created(entity.id);
         return Result<IEnumerable<TResponse>>.Success(data, null, "전체목록 반환 성공");
     }
 
@@ -164,7 +165,8 @@ public abstract class CrudService<TEntity, TRequest, TResponse>
         if (await Context.TrySaveChangeAsync(Logger, EntityName, ct) is { } saveFailure) return saveFailure;
 
         await Cache.InvalidateAsync();
-        return Result.Created();
+
+        return Result<long>.Created(entity.Id);
     }
 
     public virtual async Task<Result> UpdateAsync(long id, TRequest request, CancellationToken ct)

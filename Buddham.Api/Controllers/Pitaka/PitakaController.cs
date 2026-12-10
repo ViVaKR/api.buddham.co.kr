@@ -95,10 +95,20 @@ public class PitakaController(
         long scriptureId, [FromBody] SegmentRequest request, CancellationToken ct) =>
         (await segments.CreateAsync(scriptureId, request, ct)).ToActionResult(this);
 
+    [Authorize(Roles = PitakaPolicy.Editors), HttpPost("{scriptureId:long}/Segments/Bulk")]
+    public async Task<ActionResult> BulkCreate(
+        long scriptureId, [FromBody] BulkCreateRequest request, CancellationToken ct) =>
+        (await segments.BulkCreateAsync(scriptureId, request, ct)).ToActionResult(this);
+
+    [Authorize(Roles = PitakaPolicy.Editors), HttpPut("{scriptureId:long}/Segments/Fill")]
+    public async Task<ActionResult> BulkFill(
+        long scriptureId, [FromBody] BulkFillRequest request, CancellationToken ct) =>
+        (await segments.BulkFillAsync(scriptureId, request, ct)).ToActionResult(this);
+
     [Authorize(Roles = PitakaPolicy.Editors), HttpPut("Segment/{id:long}")]
     public async Task<ActionResult> UpdateSegment(
-        long id, [FromBody] SegmentRequest request, CancellationToken ct) =>
-        (await segments.UpdateAsync(id, request, ct)).ToActionResult(this);
+    long id, [FromBody] SegmentRequest request, CancellationToken ct) =>
+    (await segments.UpdateAsync(id, request, ct)).ToActionResult(this);
 
     [Authorize(Roles = PitakaPolicy.Editors), HttpDelete("Segment/{id:long}")]
     public async Task<ActionResult> DeleteSegment(long id, CancellationToken ct) =>

@@ -10,7 +10,10 @@ using Microsoft.EntityFrameworkCore;
 namespace Buddham.Shared.Services.Pitaka;
 
 /// <summary>경전(한 편) CRUD. 목록·상세·캐시는 CrudService 가 처리한다.</summary>
-public class ScriptureService(PitakaDbContext db, CrudDependencies deps, IHttpContextAccessor accessor)
+public class ScriptureService(
+    PitakaDbContext db,
+    CrudDependencies deps,
+    IHttpContextAccessor accessor)
     : CrudService<Scripture, ScriptureRequest, ScriptureResponse>(db, deps, PitakaPolicy.Cache)
 {
     protected override IQueryable<ScriptureResponse> Project(IQueryable<Scripture> query) =>
@@ -44,7 +47,6 @@ public class ScriptureService(PitakaDbContext db, CrudDependencies deps, IHttpCo
     protected override IReadOnlyList<Expression<Func<Scripture, string?>>> SearchFields =>
         [x => x.Title, x => x.TitleOriginal];
 
-    // 공동 편찬: 자격자는 남이 입력한 경전도 고칠 수 있다
     protected override bool CanModify(Scripture entity) => PitakaPolicy.IsEditor(accessor);
 
     public override async Task<Result> UpdateAsync(long id, ScriptureRequest request, CancellationToken ct)

@@ -77,8 +77,11 @@ public class SegmentService(
         var now = DateTime.UtcNow;
         var segment = new Segment
         {
-            ScriptureId = scriptureId, SectionId = request.SectionId,
-            SortOrder = sortOrder.Value, UserId = userId, CreatedAt = now
+            ScriptureId = scriptureId,
+            SectionId = request.SectionId,
+            SortOrder = sortOrder.Value,
+            UserId = userId,
+            CreatedAt = now
         };
         foreach (var text in request.Texts)
             segment.Texts.Add(NewText(text, userId, now));
@@ -138,6 +141,108 @@ public class SegmentService(
         }
 
         return await SaveAsync(ct) ?? Result.Updated();
+    }
+
+    private const int MaxBulkLines = 500;
+
+    /// <summary>모양 A: 한 판본의 줄들로 새 구절을 한꺼번에 만든다. 한 트랜잭션.</summary>
+    public async Task<Result> BulkCreateAsync(long scriptureId, BulkCreateRequest request, CancellationToken ct)
+    {
+        if (current.UserId is not { } userId) return Result.Failure(RsCode.Unauthorized, "로그인이 필요합니다.");
+        if (!await db.Scriptures.AnyAsync(x => x.Id == scriptureId, ct)) return Result.NotFound();
+        if (await ValidateBulkAsync(scriptureId, request.EditionId, request.SectionId, request.Lines, ct) is { } invalid)
+            return invalid;
+
+        var orders = await AllocateSortOrdersAsync(scriptureId, request.AfterSegmentId, request.Lines.Count, ct);
+        if (orders is null) return Bad("끼워 넣을 위치의 구절이 없습니다.");
+
+        var now = DateTime.UtcNow;
+        var created = new List<Segment>(request.Lines.Count);
+        for (var i = 0; i < request.Lines.Count; i++)
+        {
+            var segment = new Segment
+            {
+                ScriptureId = scriptureId,
+                SectionId = request.SectionId,
+                SortOrder = orders[i],
+                UserId = userId,
+                CreatedAt = now
+            };
+            segment.Texts.Add(NewText(
+                new SegmentTextRequest(request.EditionId, request.Lines[i], request.IsAiDraft, null), userId, now));
+            created.Add(segment);
+        }
+
+        db.Segments.AddRange(created);
+        return await SaveAsync(ct)
+            ?? Result<BulkResult>.Created(new BulkResult(created.Count, created.Select(s => s.Id).ToList()));
+    }
+
+    /// <summary>모양 B: 이 판본의 글이 없는 구절을 순서대로 채운다. 줄 수와 빈 칸 수가 다르면 하나도 저장하지 않는다.</summary>
+    public async Task<Result> BulkFillAsync(long scriptureId, BulkFillRequest request, CancellationToken ct)
+    {
+        if (current.UserId is not { } userId) return Result.Failure(RsCode.Unauthorized, "로그인이 필요합니다.");
+        if (!await db.Scriptures.AnyAsync(x => x.Id == scriptureId, ct)) return Result.NotFound();
+        if (await ValidateBulkAsync(scriptureId, request.EditionId, request.SectionId, request.Lines, ct) is { } invalid)
+            return invalid;
+
+        var query = db.Segments.Where(s => s.ScriptureId == scriptureId);
+        if (request.SectionId is { } sectionId) query = query.Where(s => s.SectionId == sectionId);
+
+        var targets = await query
+            .Where(s => !s.Texts.Any(t => t.EditionId == request.EditionId))
+            .OrderBy(s => s.SortOrder).ThenBy(s => s.Id)
+            .ToListAsync(ct);
+
+        if (targets.Count != request.Lines.Count)
+            return Bad($"붙여넣은 줄은 {request.Lines.Count}개인데, 채울 빈 구절은 {targets.Count}개입니다. 개수를 맞춰 주세요.");
+
+        var now = DateTime.UtcNow;
+        for (var i = 0; i < targets.Count; i++)
+            targets[i].Texts.Add(NewText(
+                new SegmentTextRequest(request.EditionId, request.Lines[i], request.IsAiDraft, null), userId, now));
+
+        return await SaveAsync(ct) ?? Result<BulkResult>.Created(
+            new BulkResult(targets.Count, targets.Select(s => s.Id).ToList()));
+    }
+
+    private async Task<Result?> ValidateBulkAsync(
+        long scriptureId, long editionId, long? sectionId, List<string>? lines, CancellationToken ct)
+    {
+        if (lines is not { Count: > 0 }) return Bad("붙여넣은 내용이 없습니다.");
+        if (lines.Count > MaxBulkLines) return Bad($"한 번에 {MaxBulkLines}줄까지 넣을 수 있습니다.");
+        var bad = lines.FindIndex(l => string.IsNullOrWhiteSpace(l) || l.Length > MaxSegmentChars);
+        if (bad >= 0) return Bad($"{bad + 1}번째 줄이 비었거나 {MaxSegmentChars}자를 넘습니다.");
+
+        if (!await db.Editions.AnyAsync(e => e.Id == editionId && e.ScriptureId == scriptureId, ct))
+            return Bad("이 경전에 속하지 않는 판본입니다.");
+        if (sectionId is { } sid && !await db.Sections.AnyAsync(s => s.Id == sid && s.ScriptureId == scriptureId, ct))
+            return Bad("이 경전에 속하지 않는 품입니다.");
+        return null;
+    }
+
+    /// <summary>끼워 넣을 구절 N개의 SortOrder. 틈이 모자라면 전체를 1000 간격으로 다시 매긴다.</summary>
+    private async Task<List<int>?> AllocateSortOrdersAsync(long scriptureId, long? afterId, int count, CancellationToken ct)
+    {
+        var all = await db.Segments.Where(s => s.ScriptureId == scriptureId)
+            .OrderBy(s => s.SortOrder).ThenBy(s => s.Id).ToListAsync(ct);
+
+        var index = afterId is null ? all.Count - 1 : all.FindIndex(s => s.Id == afterId);
+        if (afterId is not null && index < 0) return null;
+
+        if (index == all.Count - 1)
+        {
+            var start = all.Count == 0 ? 0 : all[index].SortOrder;
+            return Enumerable.Range(1, count).Select(i => start + i * Gap).ToList();
+        }
+
+        if (all[index + 1].SortOrder - (index < 0 ? 0 : all[index].SortOrder) <= count)
+            for (var i = 0; i < all.Count; i++)
+                all[i].SortOrder = (i + 1) * Gap * (count + 1);   // 앞뒤 모두 넉넉하게
+
+        var lo = index < 0 ? 0 : all[index].SortOrder;
+        var step = (all[index + 1].SortOrder - lo) / (count + 1);
+        return Enumerable.Range(1, count).Select(i => lo + i * step).ToList();
     }
 
     public async Task<Result> DeleteAsync(long id, CancellationToken ct)

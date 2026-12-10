@@ -30,6 +30,31 @@ public record SegmentTextRequest(long EditionId, string Content, bool IsAiDraft,
 /// <param name="AfterSegmentId">새 구절을 넣을 위치(그 구절 뒤). null 이면 맨 끝. 수정 때는 무시</param>
 public record SegmentRequest(long? SectionId, long? AfterSegmentId, List<SegmentTextRequest> Texts);
 
+// public record BulkCreateRequest(
+//     long EditionId,
+//     long? SectionId,
+//     long? AfterSegmentId,
+//     bool IsAiDraft,
+//     List<string> Lines
+// );
+
+// public record BulkFillRequest(
+//     long EditionId,
+//     long? SectionId,
+//     bool IsAiDraft,
+//     List<string> Lines
+// );
+
+/// <summary>붙여넣은 한 판본의 줄들로 새 구절 여러 개를 만든다. 줄 하나 = 구절 하나</summary>
+public record BulkCreateRequest(
+    long EditionId, long? SectionId, long? AfterSegmentId, bool IsAiDraft, List<string> Lines);
+
+/// <summary>이미 있는 구절 중 이 판본의 글이 없는 칸을 순서대로 채운다</summary>
+public record BulkFillRequest(long EditionId, long? SectionId, bool IsAiDraft, List<string> Lines);
+
+public record BulkResult(int Count, List<long> SegmentIds);
+
+
 public record TextView(long Id, long EditionId, string Content, bool IsAiDraft, int Revision);
 
 public record SegmentView(long Id, long ScriptureId, long? SectionId, int SortOrder, List<TextView> Texts);
