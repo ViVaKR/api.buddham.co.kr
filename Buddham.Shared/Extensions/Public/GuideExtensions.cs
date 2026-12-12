@@ -8,7 +8,8 @@ public static class GuideExtensions
     extension(IQueryable<Guide> query)
     {
         /// <summary>
-        /// 목록 프로젝션 (Embedding / SearchVector 등 무거운 컬럼은 읽지 않는다)
+        /// 목록
+        /// Embedding / SearchVector 등 무거운 컬럼은 제외
         /// </summary>
         public IQueryable<GuideSchema.Response> AsSummary()
         {
@@ -28,7 +29,7 @@ public static class GuideExtensions
     extension(Guide entity)
     {
         /// <summary>
-        /// 단건 변환
+        /// 단건 조회
         /// </summary>
         public GuideSchema.Response AsDetail()
         {
@@ -48,7 +49,10 @@ public static class GuideExtensions
         /// 전체 덮어쓰기(Full Replace). 부분 패치가 아니다.
         /// embedding 이 null 이면 기존 Embedding 을 유지한다.
         /// </summary>
-        public void ApplyUpdate(GuideSchema.Request request, DateTime now, float[]? embedding = null)
+        public void ApplyUpdate(
+            GuideSchema.Request request,
+            DateTime now,
+            float[]? embedding = null)
         {
             entity.GuideCategory = request.GuideCategory;
             entity.Title = request.Title.Trim();

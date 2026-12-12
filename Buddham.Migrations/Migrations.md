@@ -18,7 +18,7 @@ dotnet ef database update -p Buddham.Migrations -s Buddham.Api -c Buddham.Shared
 
 # === [public] ===
 
-dotnet ef migrations add AddTAngwhaComments -p Buddham.Migrations -s Buddham.Api -c Buddham.Shared.Data.PublicDbContext -o Data/Api/Public
+dotnet ef migrations add CreateDailySutra -p Buddham.Migrations -s Buddham.Api -c Buddham.Shared.Data.PublicDbContext -o Data/Api/Public
 
 dotnet ef database update -p Buddham.Migrations -s Buddham.Api -c PublicDbContext
 

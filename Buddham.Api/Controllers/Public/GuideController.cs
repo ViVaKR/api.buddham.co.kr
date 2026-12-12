@@ -84,7 +84,7 @@ public class GuideController(IGuideService guideService) : BaseController
     /// POST, CREATE
     /// --> Guide/Create
     /// </summary>
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin, Monk, Editor")]
     [HttpPost("Create")]
     public async Task<ActionResult<Result>> CreateAsync(
         [FromBody] GuideSchema.Request request,
@@ -98,7 +98,7 @@ public class GuideController(IGuideService guideService) : BaseController
     /// PUT, UPDATE
     /// --> Guide/Update/{id}
     /// </summary>
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin, Monk, Editor")]
     [HttpPut("Update/{id:long}")]
     public async Task<ActionResult<Result>> UpdateAsync(
         long id,
@@ -113,7 +113,7 @@ public class GuideController(IGuideService guideService) : BaseController
     /// DELETE (소프트 삭제)
     /// --> Guide/Delete/{id}
     /// </summary>
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin, Monk, Editor")]
     [HttpDelete("Delete/{id:long}")]
     public async Task<ActionResult<Result>> DeleteAsync(
         long id,

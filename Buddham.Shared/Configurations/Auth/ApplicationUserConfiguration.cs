@@ -38,9 +38,9 @@ public class ApplicationUserConfiguration
         builder.Property(x => x.LastLoginAt).IsRequired(false);
         builder.Property(x => x.LastLoginIp).HasMaxLength(45).HasColumnType(PgTypes.Text).IsRequired(false);
         builder.Property(x => x.IsActive).HasDefaultValue(true);
-        builder.Property(x => x.DeletedAt).IsRequired(false);
         builder.Property(x => x.CreatedAt).IsRequired().HasDefaultValueSql("NOW()");
         builder.Property(x => x.UpdatedAt).IsRequired(false);
+        builder.Property(x => x.DeletedAt).IsRequired(false);
 
         // ── 인덱스 ──────────────────────────
         builder.HasIndex(x => x.Pseudonym).HasDatabaseName("ix_users_pseudonym");

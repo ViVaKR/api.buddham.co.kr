@@ -8,11 +8,16 @@ namespace Buddham.Shared.Services.Crud;
 
 public sealed class Validator
 {
-    private readonly Dictionary<string, string[]> _errors = new();
+    private readonly Dictionary<string, string[]> _errors = [];
 
     /// <param name="trimForLength">true 면 앞뒤 공백을 뺀 길이로 검사 (제목류), false 면 원문 길이 (본문류).</param>
-    public Validator Text(string field, string? value, string label, int maxLength,
-        bool required = true, bool trimForLength = true)
+    public Validator Text(
+        string field,
+        string? value,
+        string label,
+        int maxLength,
+        bool required = true,
+        bool trimForLength = true)
     {
         if (string.IsNullOrWhiteSpace(value))
         {
@@ -21,6 +26,7 @@ public sealed class Validator
         }
 
         var length = trimForLength ? value.Trim().Length : value.Length;
+
         if (length > maxLength)
             _errors[field] = [$"{label}{Topic(label)} {maxLength}자 이하여야 합니다."];
 
@@ -31,6 +37,7 @@ public sealed class Validator
     {
         if (!Enum.IsDefined(value))
             _errors[field] = [$"유효하지 않은 {label}입니다."];
+
         return this;
     }
 

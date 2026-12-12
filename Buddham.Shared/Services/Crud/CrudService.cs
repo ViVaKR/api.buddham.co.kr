@@ -62,7 +62,6 @@ public abstract class CrudService<TEntity, TRequest, TResponse>
     /// <summary>허용 정렬 컬럼. 기본은 id 만.</summary>
     private static readonly SortMap<TEntity> DefaultSorts = new SortMap<TEntity>().Add("id", x => x.Id);
     protected virtual SortMap<TEntity> Sorts => DefaultSorts;
-    // protected virtual SortMap<TEntity> Sorts { get; } = new SortMap<TEntity>().Add("id", x => x.Id);
 
     protected virtual bool CanModify(TEntity entity)
         => entity is IOwnedEntity owned
@@ -97,8 +96,6 @@ public abstract class CrudService<TEntity, TRequest, TResponse>
                     .ThenByDescending(x => x.Id).Take(AppInfrastructure.MaxPageSize))
                     .ToListAsync(token), ct);
 
-        // await Cache.InvalidateAsync();
-        // return Result<long>.Created(entity.id);
         return Result<IEnumerable<TResponse>>.Success(data, null, "전체목록 반환 성공");
     }
 

@@ -11,6 +11,7 @@ using Buddham.Shared.Extensions.Persistence;
 using Buddham.Shared.Middlewares;
 using Microsoft.EntityFrameworkCore;
 using Pgvector.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Hybrid;
 
 namespace Buddham.Shared.Services.Crud;
 
@@ -18,23 +19,21 @@ namespace Buddham.Shared.Services.Crud;
 /// CrudService + 임베딩 생성/갱신 + pgvector 시맨틱 검색.
 /// 임베딩이 필요 없는 엔티티는 CrudService 를 그대로 상속하면 된다.
 /// </summary>
-public abstract class EmbeddingCrudService<TEntity, TRequest, TResponse>
-    : CrudService<TEntity, TRequest, TResponse>, ISemanticQueryable<TResponse>
+public abstract class EmbeddingCrudService<TEntity, TRequest, TResponse>(
+    DbContext context,
+    CrudDependencies deps,
+    IEmbeddingService embeddingService,
+    EntityCacheOptions cacheOptions
+    ) : CrudService<TEntity, TRequest, TResponse>(context, deps, cacheOptions), ISemanticQueryable<TResponse>
+
     where TEntity : EntityBase, IEmbeddable
     where TRequest : class
     where TResponse : class, ICursorKeyed
 {
-    private static readonly Microsoft.Extensions.Caching.Hybrid.HybridCacheEntryOptions QueryEmbeddingCacheOptions
+    private static readonly HybridCacheEntryOptions QueryEmbeddingCacheOptions
         = CacheProfiles.RedisOnly(TimeSpan.FromHours(24));
 
-    private readonly IEmbeddingService _embeddingService;
-
-    protected EmbeddingCrudService(
-        DbContext context, CrudDependencies deps, IEmbeddingService embeddingService, EntityCacheOptions cacheOptions)
-        : base(context, deps, cacheOptions)
-    {
-        _embeddingService = embeddingService;
-    }
+    private readonly IEmbeddingService _embeddingService = embeddingService;
 
     /// <summary>요청 → 임베딩 입력 텍스트. 보통 BuildEmbeddingText(title, content).</summary>
     protected abstract string EmbeddingText(TRequest request);

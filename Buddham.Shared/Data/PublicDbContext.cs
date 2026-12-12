@@ -10,6 +10,9 @@ namespace Buddham.Shared.Data;
 
 public class PublicDbContext(DbContextOptions<PublicDbContext> options) : DbContext(options)
 {
+    // 매일 경전
+    public DbSet<DailySutra> DailySutras => Set<DailySutra>();
+
     // 가이드
     public DbSet<Guide> Guides => Set<Guide>();
     public DbSet<GuideComment> GuideComments => Set<GuideComment>();
