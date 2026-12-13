@@ -16,42 +16,12 @@ public class ScriptureService(
     IHttpContextAccessor accessor)
     : CrudService<Scripture, ScriptureRequest, ScriptureResponse>(db, deps, PitakaPolicy.Cache)
 {
-    protected override IQueryable<ScriptureResponse> Project(IQueryable<Scripture> query) =>
-        query.Select(x => new ScriptureResponse(
-            x.Id, x.Basket, x.Title, x.TitleOriginal, x.Attribution, x.CreatedAt));
-
-    protected override Scripture ToEntity(ScriptureRequest r, Guid userId, DateTime now) => new()
-    {
-        Basket = r.Basket,
-        Title = r.Title.Trim(),
-        TitleOriginal = r.TitleOriginal,
-        Attribution = r.Attribution,
-        UserId = userId,
-        CreatedAt = now
-    };
-
-    protected override void ApplyUpdate(Scripture e, ScriptureRequest r, DateTime now)
-    {
-        e.Basket = r.Basket;
-        e.Title = r.Title.Trim();
-        e.TitleOriginal = r.TitleOriginal;
-        e.Attribution = r.Attribution;
-        e.UpdatedAt = now;
-    }
-
-    protected override Result? Validate(ScriptureRequest r) => new Validator()
-        .Text("title", r.Title, "제목", AppInfrastructure.MaxTitleLength)
-        .EnumDefined("basket", r.Basket, "분류")
-        .ToResult();
-
-    protected override IReadOnlyList<Expression<Func<Scripture, string?>>> SearchFields =>
-        [x => x.Title, x => x.TitleOriginal];
-
-    protected override bool CanModify(Scripture entity) => PitakaPolicy.IsEditor(accessor);
-
     public override async Task<Result> UpdateAsync(long id, ScriptureRequest request, CancellationToken ct)
     {
-        var oldTitle = await db.Scriptures.Where(x => x.Id == id).Select(x => x.Title).FirstOrDefaultAsync(ct);
+        var oldTitle = await db.Scriptures.Where(x => x.Id == id)
+            .Select(x => x.Title)
+            .FirstOrDefaultAsync(ct);
+
         var result = await base.UpdateAsync(id, request, ct);
 
         // 제목은 임베딩 입력에 들어가므로, 바뀌면 다시 만들게 비운다
@@ -72,4 +42,46 @@ public class ScriptureService(
 
         return await base.DeleteAsync(id, ct);
     }
+
+    protected override IQueryable<ScriptureResponse> Project(IQueryable<Scripture> query)
+        => query.Select(x => new ScriptureResponse(
+            x.Id,
+            x.Basket,
+            x.Title,
+            x.TitleOriginal,
+            x.Attribution,
+            x.UserId,
+            x.CreatedAt));
+
+    protected override Scripture ToEntity(ScriptureRequest r, Guid userId, DateTime now)
+        => new()
+        {
+            Basket = r.Basket,
+            Title = r.Title.Trim(),
+            TitleOriginal = r.TitleOriginal,
+            Attribution = r.Attribution,
+            UserId = userId,
+            CreatedAt = now
+        };
+
+    protected override void ApplyUpdate(Scripture e, ScriptureRequest r, DateTime now)
+    {
+        e.Basket = r.Basket;
+        e.Title = r.Title.Trim();
+        e.TitleOriginal = r.TitleOriginal;
+        e.Attribution = r.Attribution;
+        e.UpdatedAt = now;
+    }
+
+    protected override Result? Validate(ScriptureRequest r) => new Validator()
+        .Text("title", r.Title, "제목", AppInfrastructure.MaxTitleLength)
+        .EnumDefined("basket", r.Basket, "분류")
+        .ToResult();
+
+    // 공동 편찬: 자격자는 남이 입력한 경전도 고칠 수 있다
+    protected override bool CanModify(Scripture entity)
+        => PitakaPolicy.IsEditor(accessor);
+
+    protected override IReadOnlyList<Expression<Func<Scripture, string?>>> SearchFields
+        => [x => x.Title, x => x.TitleOriginal];
 }
