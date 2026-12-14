@@ -26,9 +26,11 @@ public class ScriptureService(
 
         // 제목은 임베딩 입력에 들어가므로, 바뀌면 다시 만들게 비운다
         if (result.IsSuccess && oldTitle != request.Title.Trim())
+        {
             await db.SegmentTexts
                 .Where(x => x.Segment.ScriptureId == id)
                 .ExecuteUpdateAsync(s => s.SetProperty(x => x.Embedding, (float[]?)null), ct);
+        }
 
         return result;
     }
@@ -39,6 +41,12 @@ public class ScriptureService(
             .Select(x => (Guid?)x.UserId).FirstOrDefaultAsync(ct);
         if (owner is null) return Result.NotFound();
         if (!PitakaPolicy.CanDelete(accessor, Deps.CurrentUser, owner.Value)) return Result.Forbidden();
+
+        // 판본·품·구절이 하나라도 남아 있으면 지우지 않는다 (먼저 비우게 한다)
+        if (await db.Editions.AnyAsync(x => x.ScriptureId == id && x.DeletedAt == null, ct) ||
+            await db.Sections.AnyAsync(x => x.ScriptureId == id && x.DeletedAt == null, ct) ||
+            await db.Segments.AnyAsync(x => x.ScriptureId == id && x.DeletedAt == null, ct))
+            return Result.Conflict("판본이나 품·구절이 남아 있어 삭제할 수 없습니다. 먼저 정리해 주세요.");
 
         return await base.DeleteAsync(id, ct);
     }
@@ -78,9 +86,9 @@ public class ScriptureService(
         .EnumDefined("basket", r.Basket, "분류")
         .ToResult();
 
-    // 공동 편찬: 자격자는 남이 입력한 경전도 고칠 수 있다
+    // 자기 경전만 고친다 (관리자는 모두)
     protected override bool CanModify(Scripture entity)
-        => PitakaPolicy.IsEditor(accessor);
+        => PitakaPolicy.CanEdit(accessor, Deps.CurrentUser, entity.UserId);
 
     protected override IReadOnlyList<Expression<Func<Scripture, string?>>> SearchFields
         => [x => x.Title, x => x.TitleOriginal];

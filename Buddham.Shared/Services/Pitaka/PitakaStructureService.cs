@@ -24,8 +24,10 @@ public class PitakaStructureService(
 
     public async Task<Result> GetOutlineAsync(long scriptureId, CancellationToken ct)
     {
-        var outline = await _cache.GetOrCreateNullableAsync<OutlineView>(
+        var outline = await _cache.GetOrCreateNullableAsync(
+
             _cache.Key("outline", scriptureId),
+
             async token =>
             {
                 if (!await db.Scriptures.AnyAsync(x => x.Id == scriptureId, token)) return null;
@@ -35,16 +37,23 @@ public class PitakaStructureService(
                     .OrderBy(x => x.SortOrder).ThenBy(x => x.Id)
                     .Select(x => new SectionView(x.Id, x.ParentId, x.Kind, x.Title, x.SortOrder))
                     .ToListAsync(token);
+
                 var editions = await db.Editions.AsNoTracking()
                     .Where(x => x.ScriptureId == scriptureId)
                     .OrderBy(x => x.Kind).ThenBy(x => x.Id)
-                    .Select(x => new EditionView(x.Id, x.Language, x.Kind, x.Title,
-                        x.Contributor, x.Source, x.License, x.BaseEditionId))
-                    .ToListAsync(token);
+                    .Select(x => new EditionView(
+                        x.Id,
+                        x.Language,
+                        x.Kind,
+                        x.Title,
+                        x.Contributor,
+                        x.Source,
+                        x.License,
+                        x.BaseEditionId)).ToListAsync(token);
 
                 return new OutlineView(sections, editions);
-            },
-            ct);
+
+            }, ct);
 
         return outline is null ? Result.NotFound() : Result<OutlineView>.Success(outline, null, "OK");
     }
@@ -73,8 +82,10 @@ public class PitakaStructureService(
         {
             entity = new Section
             {
-                ScriptureId = scriptureId, Title = r.Title.Trim(),
-                UserId = userId, CreatedAt = DateTime.UtcNow
+                ScriptureId = scriptureId,
+                Title = r.Title.Trim(),
+                UserId = userId,
+                CreatedAt = DateTime.UtcNow
             };
             db.Sections.Add(entity);
         }
@@ -115,26 +126,42 @@ public class PitakaStructureService(
 
     // ── 판본 ─────────────────────────────────────────
 
-    public async Task<Result> SaveEditionAsync(long scriptureId, long? id, EditionRequest r, CancellationToken ct)
+    public async Task<Result> SaveEditionAsync(
+        long scriptureId,
+        long? id,
+        EditionRequest r,
+        CancellationToken ct)
     {
-        if (current.UserId is not { } userId) return Result.Failure(RsCode.Unauthorized, "로그인이 필요합니다.");
+        if (current.UserId is not { } userId)
+            return Result.Failure(RsCode.Unauthorized, "로그인이 필요합니다.");
+
         if (!Enum.IsDefined(r.Kind) || !ValidTitle(r.Title) ||
             string.IsNullOrWhiteSpace(r.Language) || r.Language.Length > 35 ||
             r.Contributor?.Length > 300 || r.License?.Length > 300)
             return Bad("언어, 종류, 제목, 길이를 확인하세요.");
-        if (!await db.Scriptures.AnyAsync(x => x.Id == scriptureId, ct)) return Result.NotFound();
+
+        var owner = await PitakaPolicy.OwnerOfAsync(db, scriptureId, ct);
+        if (owner is null) return Result.NotFound();
+
+        if (!PitakaPolicy.CanEdit(accessor, current, owner.Value))
+            return Result.Forbidden();
+
         if (r.BaseEditionId is { } baseId &&
             (baseId == id || !await db.Editions.AnyAsync(x => x.Id == baseId && x.ScriptureId == scriptureId, ct)))
             return Bad("저본을 확인하세요.");
 
         Edition? entity;
         var languageChanged = false;
+
         if (id is null)
         {
             entity = new Edition
             {
-                ScriptureId = scriptureId, Language = r.Language, Title = r.Title.Trim(),
-                UserId = userId, CreatedAt = DateTime.UtcNow
+                ScriptureId = scriptureId,
+                Language = r.Language,
+                Title = r.Title.Trim(),
+                UserId = userId,
+                CreatedAt = DateTime.UtcNow
             };
             db.Editions.Add(entity);
         }
@@ -167,7 +194,11 @@ public class PitakaStructureService(
     {
         var entity = await db.Editions.FirstOrDefaultAsync(x => x.Id == id, ct);
         if (entity is null) return Result.NotFound();
-        if (!PitakaPolicy.CanDelete(accessor, current, entity.UserId)) return Result.Forbidden();
+
+        var owner = await PitakaPolicy.OwnerOfAsync(db, entity.ScriptureId, ct);
+        if (owner is null || !PitakaPolicy.CanEdit(accessor, current, owner.Value))
+            return Result.Forbidden();
+
         if (await db.SegmentTexts.AnyAsync(x => x.EditionId == id, ct) ||
             await db.Editions.AnyAsync(x => x.BaseEditionId == id, ct))
             return Result.Conflict("이 판본의 글이나 번역본이 있어 삭제할 수 없습니다.");
@@ -183,8 +214,8 @@ public class PitakaStructureService(
         return null;
     }
 
-    private static bool ValidTitle(string? title) =>
-        !string.IsNullOrWhiteSpace(title) && title.Length <= AppInfrastructure.MaxTitleLength;
+    private static bool ValidTitle(string? title)
+        => !string.IsNullOrWhiteSpace(title) && title.Length <= AppInfrastructure.MaxTitleLength;
 
     private static Result Bad(string message) => Result.Failure(RsCode.BadRequest, message);
 }

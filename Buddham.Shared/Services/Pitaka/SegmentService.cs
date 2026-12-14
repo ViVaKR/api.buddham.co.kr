@@ -25,35 +25,46 @@ public class SegmentService(
 
     internal static IQueryable<SegmentView> Project(IQueryable<Segment> query) =>
         query.Select(s => new SegmentView(
-            s.Id, s.ScriptureId, s.SectionId, s.SortOrder,
+            s.Id,
+            s.ScriptureId,
+            s.SectionId,
+            s.SortOrder,
             s.Texts.OrderBy(t => t.EditionId)
-                .Select(t => new TextView(t.Id, t.EditionId, t.Content, t.IsAiDraft, t.Revision))
-                .ToList()));
+                .Select(t => new TextView(
+                    t.Id,
+                    t.EditionId,
+                    t.Content,
+                    t.IsAiDraft,
+                    t.Revision)).ToList()));
 
     public async Task<Result> GetPageAsync(
-        long scriptureId, int? afterSortOrder, long? afterId, int take, CancellationToken ct)
+        long scriptureId,
+        int? afterSortOrder,
+        long? afterId,
+        int take,
+        CancellationToken ct)
     {
         take = Math.Clamp(take, 1, 100);
         var order = afterSortOrder ?? int.MinValue;
         var id = afterId ?? 0;
 
         var page = await _cache.GetOrCreateAsync(
+
             _cache.Key("segments", scriptureId, order, id, take),
+
             async token =>
             {
                 var items = await Project(db.Segments.AsNoTracking()
                         .Where(s => s.ScriptureId == scriptureId && s.Scripture.DeletedAt == null)
                         .Where(s => s.SortOrder > order || (s.SortOrder == order && s.Id > id))
                         .OrderBy(s => s.SortOrder).ThenBy(s => s.Id)
-                        .Take(take + 1))
-                    .ToListAsync(token);
+                        .Take(take + 1)).ToListAsync(token);
 
                 var hasMore = items.Count > take;
                 if (hasMore) items.RemoveAt(take);
                 var last = hasMore ? items[^1] : null;
                 return new SegmentPage(items, last?.SortOrder, last?.Id);
-            },
-            ct);
+            }, ct);
 
         return Result<SegmentPage>.Success(page, null, "OK");
     }
@@ -84,22 +95,33 @@ public class SegmentService(
             CreatedAt = now
         };
         foreach (var text in request.Texts)
+        {
             segment.Texts.Add(NewText(text, userId, now));
+        }
 
         db.Segments.Add(segment);
+
         return await SaveAsync(ct) ?? Result<long>.Created(segment.Id);
     }
 
     /// <summary>요청에 없는 판본의 글은 건드리지 않는다.</summary>
     public async Task<Result> UpdateAsync(long id, SegmentRequest request, CancellationToken ct)
     {
-        if (current.UserId is not { } userId) return Result.Failure(RsCode.Unauthorized, "로그인이 필요합니다.");
+        if (current.UserId is not { } userId)
+            return Result.Failure(RsCode.Unauthorized, "로그인이 필요합니다.");
+
         var segment = await db.Segments.Include(x => x.Texts).FirstOrDefaultAsync(x => x.Id == id, ct);
-        if (segment is null) return Result.NotFound();
-        if (await ValidateAsync(segment.ScriptureId, request, ct) is { } invalid) return invalid;
+
+        if (segment is null)
+            return Result.NotFound();
+
+        if (await ValidateAsync(segment.ScriptureId, request, ct) is { } invalid)
+            return invalid;
 
         var now = DateTime.UtcNow;
+
         var sectionChanged = segment.SectionId != request.SectionId;
+
         if (sectionChanged)
         {
             segment.SectionId = request.SectionId;
@@ -288,8 +310,12 @@ public class SegmentService(
 
         // 틈이 없으면 번호를 다시 매긴다 (ID 는 그대로)
         if (all[index + 1].SortOrder - all[index].SortOrder < 2)
+        {
             for (var i = 0; i < all.Count; i++)
+            {
                 all[i].SortOrder = (i + 1) * Gap;
+            }
+        }
 
         return all[index].SortOrder + (all[index + 1].SortOrder - all[index].SortOrder) / 2;
     }
