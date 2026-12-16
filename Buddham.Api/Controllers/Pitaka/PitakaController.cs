@@ -41,7 +41,9 @@ public class PitakaController(
 
     [AllowAnonymous, HttpGet("Search")]
     public async Task<ActionResult> Search(
-        [FromQuery] string? keyword, [FromQuery] int take = 20, CancellationToken ct = default) =>
+        [FromQuery] string? keyword,
+        [FromQuery] int take = 20,
+        CancellationToken ct = default) =>
         (await search.SearchAsync(keyword, take, ct)).ToActionResult(this);
 
     // ── 편찬 (자격자) ────────────────────────────
