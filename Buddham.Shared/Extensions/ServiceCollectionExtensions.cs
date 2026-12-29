@@ -224,7 +224,6 @@ public static class ServiceCollectionExtensions
         .AddRoles<ApplicationRole>()
         .AddSignInManager();
 
-
         // * 이메일/비밀번호 찾기 토큰 유효시간 설정
         services.Configure<DataProtectionTokenProviderOptions>(opt => opt.TokenLifespan = TimeSpan.FromHours(1));
         return services;

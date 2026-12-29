@@ -8,12 +8,13 @@
     <Message Importance="High"
       Text="🎉 빌드 완료 시간: $([System.DateTime]::Now.ToString('yyyy-MM-dd HH:mm:ss.fff'))" />
   </Target>
+
   <Target Name="LogGitInfo" BeforeTargets="Build">
     <!-- Git 명령어로 현재 커밋 hash 가져오기 -->
-    <Exec Command="git rev-parse --short HEAD" StandardOutputImportance="Low"
-      ConsoleToMSBuild="true">
+    <Exec Command="git rev-parse --short HEAD" StandardOutputImportance="Low" >
       <Output TaskParameter="ConsoleOutput" PropertyName="GitCommitHash" />
     </Exec>
     <Message Importance="High" Text="📦 현재 Git Commit: $(GitCommitHash)" />
   </Target>
+
 </Project>
