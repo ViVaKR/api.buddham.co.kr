@@ -32,9 +32,7 @@ builder.Services.AddRedisCaching(builder.Configuration);
 var app = builder.Build();
 
 app.UseBuddhamMiddlewares();
-
 app.MapControllers();
-
 app.UseCommonHealthChecks();
 
 await app.RunAsync();
