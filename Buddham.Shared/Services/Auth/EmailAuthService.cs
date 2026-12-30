@@ -19,6 +19,11 @@ public class EmailAuthService(
     /// </summary>
     public async Task<Result<EmailSchema.Identity>> ForgotPasswordAsync(EmailSchema.ForgotPassword dto)
     {
+        if (!Uri.TryCreate(dto.ReplyUrl?.Trim(), UriKind.Absolute, out var reply)
+            || reply.Scheme != Uri.UriSchemeHttps
+            || reply.Host is not ("buddham.co.kr" or "www.buddham.co.kr"))
+            throw new ArgumentException("허용되지 않은 ReplyUrl 입니다.");
+
         var user = await userManager.FindByEmailAsync(dto.Email);
 
         // 1. 유저가 있고 + 이메일 인증까지 완료된 "성공 가도"일 때
